@@ -1,0 +1,69 @@
+# SPWR-RC first-round suite: matched baselines + recommended one-axis sweeps (§15).
+name: paper_spwr_rc_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  attack:
+    probe_budget: 400
+    total_budget: 2000
+experiments:
+  # Matched baselines
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_pairwise.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_pairwise_temp.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix:
+      seed: [42, 43, 44]
+  # Default SPWR-RC (+ temperature)
+  - config: ../experiments/method_lorasteer_spwr_rc.yaml
+    matrix:
+      seed: [42, 43, 44]
+  # First-round α sweep (seed 42)
+  - config: ../experiments/method_lorasteer_spwr_rc.yaml
+    overrides:
+      - attack.spwr_rc.alpha_1=0.0
+      - attack.spwr_rc.alpha_k=0.0
+    matrix:
+      seed: [42]
+  - config: ../experiments/method_lorasteer_spwr_rc.yaml
+    overrides:
+      - attack.spwr_rc.alpha_1=0.5
+      - attack.spwr_rc.alpha_k=0.5
+    matrix:
+      seed: [42]
+  # λ1 / λk sweep
+  - config: ../experiments/method_lorasteer_spwr_rc.yaml
+    overrides:
+      - attack.spwr_rc.lambda_1=0.05
+      - attack.spwr_rc.lambda_k=0.05
+    matrix:
+      seed: [42]
+  - config: ../experiments/method_lorasteer_spwr_rc.yaml
+    overrides:
+      - attack.spwr_rc.lambda_1=0.2
+      - attack.spwr_rc.lambda_k=0.2
+    matrix:
+      seed: [42]
+  # lr sweep
+  - config: ../experiments/method_lorasteer_spwr_rc.yaml
+    overrides:
+      - attack.spwr_rc.lr=2.5e-5
+    matrix:
+      seed: [42]
+  - config: ../experiments/method_lorasteer_spwr_rc.yaml
+    overrides:
+      - attack.spwr_rc.lr=5.0e-5
+    matrix:
+      seed: [42]

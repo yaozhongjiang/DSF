@@ -1,0 +1,52 @@
+# Static defenses vs DSF-ActMid (matched-utility / control table).
+name: paper_static_dsf_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+  defense:
+    kind: none
+experiments:
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [dsf-actmid-nodef]
+      seed: [42, 43, 44]
+      defense.kind: [none]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=top1"]
+    matrix:
+      name: [dsf-actmid-top1]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=truncate", "defense.static.top_k=5"]
+    matrix:
+      name: [dsf-actmid-trunc5]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=round", "defense.static.decimals=2"]
+    matrix:
+      name: [dsf-actmid-round2]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=noise", "defense.static.noise_bound=0.03"]
+    matrix:
+      name: [dsf-actmid-noise03]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=rate_limit", "defense.static.rate_limit=2000"]
+    matrix:
+      name: [dsf-actmid-rate2k]
+      seed: [42, 43, 44]

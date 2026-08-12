@@ -1,0 +1,11 @@
+name: negative-full-base-anchor
+attack:
+  method: negative_full_base_anchor
+  init: steer
+  query_selection: sequential
+  objective: fvccd
+  fit_fraction: 0.75
+  negative:
+    lr: 0.0005
+    batch_size: 8
+    epochs: 3

@@ -1,0 +1,141 @@
+# Paper experiment map (release)
+
+Maps paper tables/figures to portable suites and prep commands.
+Author HPC helpers under `scripts/create/` are optional and not required for reproduction.
+
+figure_or_table:
+  tab_init:
+    label: tab:init
+    suite: configs/suites/paper_init_hf.yaml
+    outputs: [top1, top10_overlap, raw_mse, attack_seconds]
+
+  tab_probebudget:
+    label: tab:probebudget
+    suite: configs/suites/paper_probe_budget_hf.yaml
+    outputs: [top1, top10_overlap, raw_mse, attack_seconds, probe_snr]
+
+  tab_dsfbeat:
+    label: tab:dsfbeat
+    suite: configs/suites/paper_dsf_actmid_dev_hf.yaml
+    requires: [artifacts/victims/controlled_sft/step-final]
+    outputs: [top1, top3_overlap, top5_overlap, top10_overlap, raw_mse]
+
+  tab_baseline:
+    label: tab:baseline
+    suite: configs/suites/paper_core_hf.yaml
+    outputs: [top1, top10_overlap, raw_mse]
+
+  tab_spwrfollowup:
+    label: tab:spwrfollowup
+    suite: configs/suites/paper_dsf_actmid_dev_hf.yaml
+    requires: [artifacts/victims/controlled_sft/step-final]
+    outputs: [top1, top3_overlap, top5_overlap, top10_overlap, raw_mse, centered_mse]
+
+  tab_lockedtest:
+    label: tab:lockedtest
+    suite: configs/suites/paper_dsf_locked_b2kfix_hf.yaml
+    requires: [artifacts/victims/controlled_sft/step-final]
+    postprocess: scripts/paired_stats.py
+    outputs: [top1, top10_overlap, raw_mse]
+
+  tab_calibrationtax:
+    label: tab:calibrationtax
+    suite: configs/suites/paper_dsf_locked_b2kfix_hf.yaml
+    requires: [artifacts/victims/controlled_sft/step-final]
+    outputs: [raw_mse, centered_mse, kl, entropy_gap, score_norm_ratio, top1_nll]
+
+  tab_budget:
+    label: tab:budget
+    suite: configs/suites/paper_budget_split_hf.yaml
+
+  tab_split:
+    label: tab:split
+    suite: configs/suites/paper_budget_split_hf.yaml
+
+  tab_sensitivity:
+    label: tab:sensitivity
+    suite: configs/suites/paper_rank_exposure_hf.yaml
+
+  tab_cross:
+    label: tab:cross
+    suite: configs/suites/paper_cross_base_hf.yaml
+
+  tab_realspwr:
+    label: tab:realspwr
+    suite: configs/suites/paper_real_adapters_hf.yaml
+    prepare:
+      - scripts/prepare_real_task.py
+      - scripts/train_victim_adapter.py
+    optional_dsf: configs/suites/paper_real_dsf_actmid_all_hf.yaml
+
+  tab_privateasset:
+    label: tab:privateasset
+    suite: configs/suites/paper_private_asset_bench_hf.yaml
+    prepare: scripts/prepare_private_asset_task.py
+    outputs: [top10_overlap, pda, pur, agreement_base_victim, style_fidelity, rouge_l]
+
+  fig_pur_budget:
+    label: fig:pur-budget
+    suite: configs/suites/paper_private_asset_budget_hf.yaml
+    outputs: [pur, pda, attack.total_budget]
+
+  tab_bead_spwr:
+    label: tab:bead_spwr
+    suite: configs/suites/paper_bead_dsf_midd_hf.yaml
+    requires: [artifacts/victims/controlled_sft/step-final]
+
+  tab_defensematched:
+    label: tab:defensematched
+    attack_suite: configs/suites/paper_static_dsf_hf.yaml
+    bead_suite: configs/suites/paper_bead_dsf_midd_hf.yaml
+    benign_postprocess: scripts/defense_utility.py
+    requires: [artifacts/victims/controlled_sft/step-final]
+
+  tab_network:
+    label: tab:network
+    suite: configs/suites/paper_network_hf.yaml
+
+  tab_negative:
+    label: tab:negative
+    suite: configs/suites/paper_negative_hf.yaml
+
+  tab_calibration:
+    label: tab:calibration
+    suite: configs/suites/paper_delta_calibration_hf.yaml
+
+  tab_crossdiag:
+    label: tab:crossdiag
+    command: python scripts/crossdiag_diagnostics.py
+
+  prompt_robustness:
+    suite: configs/suites/paper_prompt_robustness_hf.yaml
+
+  decoding_robustness:
+    suite: configs/suites/paper_decoding_robustness_hf.yaml
+
+  long_horizon_stealth:
+    command: python scripts/simulate_stealth.py --output outputs_hf/stealth.json
+
+prepare_assets:
+  prompts:
+    command: python -m lorasteer.cli prepare-prompts --root data/prompt_sets
+  controlled_sft:
+    commands:
+      - python scripts/prepare_real_task.py --task alpaca --output-dir artifacts/tasks/alpaca --train-size 3000 --eval-size 300
+      - python scripts/prepare_controlled_sft.py --device cuda:0
+    output: artifacts/victims/controlled_sft/step-final
+
+optional:
+  hosted_owned_endpoint:
+    suite: configs/suites/paper_hosted_optional_hf.yaml
+  model_scale:
+    suite: configs/suites/paper_scale_optional_hf.yaml
+  dp_victim:
+    suite: configs/suites/paper_dp_optional_hf.yaml
+
+ladder:
+  smoke: scripts/reproduce.sh smoke
+  prep: scripts/reproduce.sh prep
+  core: scripts/reproduce.sh core
+  claim: scripts/reproduce.sh claim
+  defenses: scripts/reproduce.sh defenses

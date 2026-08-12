@@ -1,0 +1,8 @@
+name: lorasteer-spwr
+attack:
+  method: lora_steer_spwr
+  init: steer
+  query_selection: sequential
+  objective: fvccd
+  # Matches the paper's best allocation row / headline 0.9 split.
+  fit_fraction: 0.9

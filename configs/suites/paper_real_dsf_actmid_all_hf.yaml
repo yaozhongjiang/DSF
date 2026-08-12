@@ -1,0 +1,25 @@
+# Real-task victims × DSF-ActMid after Active entropy_selection fix (true B=2000).
+name: paper_real_dsf_actmid_all_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/real_sst2_dsf_actmid.yaml
+    matrix:
+      name: [real-sst2-dsf-actmid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_alpaca_dsf_actmid.yaml
+    matrix:
+      name: [real-alpaca-dsf-actmid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_safety_dsf_actmid.yaml
+    matrix:
+      name: [real-safety-dsf-actmid]
+      seed: [42, 43, 44]

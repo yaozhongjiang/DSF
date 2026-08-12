@@ -1,0 +1,58 @@
+# SPWR-v2 first-round comparison + one-axis sweeps (avoid full factorial).
+name: paper_spwr_v2_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  attack:
+    probe_budget: 400
+    fit_fraction: 0.9
+    total_budget: 2000
+experiments:
+  # Fair matched baselines under the same victim / pool / budget.
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_pairwise.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix:
+      seed: [42, 43, 44]
+  # Default SPWR-v2
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    matrix:
+      seed: [42, 43, 44]
+  # Sweep epsilon_kl (fix default 0.01)
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - attack.spwr_v2.epsilon_kl=0.005
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - attack.spwr_v2.epsilon_kl=0.02
+    matrix:
+      seed: [42, 43, 44]
+  # Sweep lambda_w (fix default 0.10)
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - attack.spwr_v2.lambda_w=0.05
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - attack.spwr_v2.lambda_w=0.20
+    matrix:
+      seed: [42, 43, 44]
+  # Sweep candidate union M (fix default 32)
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - attack.spwr_v2.candidate_union_m=16
+    matrix:
+      seed: [42, 43, 44]

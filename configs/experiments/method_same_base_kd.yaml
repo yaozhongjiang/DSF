@@ -1,0 +1,7 @@
+name: same-base-kd
+attack:
+  method: same_base_kd
+  probe_budget: 0
+  init: random
+  query_selection: sequential
+  objective: candidate_kd

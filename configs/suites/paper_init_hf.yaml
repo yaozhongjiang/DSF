@@ -1,0 +1,14 @@
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  attack:
+    total_budget: 1000
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=init-random", "attack.init=random", "attack.probe_budget=0"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=init-heuristic", "attack.init=heuristic", "attack.probe_budget=0"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=init-steer", "attack.init=steer", "attack.probe_budget=240"]
+    matrix: {seed: [42, 43, 44]}

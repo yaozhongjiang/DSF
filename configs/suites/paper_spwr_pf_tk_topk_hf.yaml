@@ -1,0 +1,22 @@
+# TK Top-5/10 lift sweep: protect R Top-5 members; select τ by ΔTop10 under ΔTop1/3≥0.
+name: paper_spwr_pf_tk_topk_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  attack:
+    probe_budget: 400
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_lorasteer_spwr_pf_tk.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_spwr_pf_tk_h3.yaml
+    matrix:
+      seed: [42, 43, 44]

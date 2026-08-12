@@ -1,0 +1,10 @@
+backend: hf
+model_name_or_path: mistralai/Mistral-7B-v0.1
+device: cuda:0
+dtype: float16
+rank: 8
+alpha: 16
+dropout: 0.05
+target_modules: [q_proj, v_proj]
+trainable: true
+max_length: 512

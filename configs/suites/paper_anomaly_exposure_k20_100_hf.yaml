@@ -1,0 +1,8 @@
+# Fill missing exposure cells under same protocol as k=10/50/full re-run.
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=exposure-rerun"]
+    matrix:
+      seed: [42, 43, 44]
+      oracle.top_k: [20, 100]

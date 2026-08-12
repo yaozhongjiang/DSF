@@ -1,0 +1,73 @@
+# Single-stage Active+pairwise isolation (teacher-margin + teacher Top-k KL).
+name: paper_active_isolate_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  # A) Teacher-margin only (known: T10↑ T1↓) — control
+  - config: ../experiments/method_active_isolate_base.yaml
+    matrix:
+      name: [active-isolate-tm]
+      seed: [42, 44]
+      attack.train.pair_margin_mode: [teacher]
+      attack.train.pair_gamma: [0.8]
+      attack.train.teacher_kl_weight: [0.0]
+      attack.train.rank_weight: [1.0]
+  # B) Teacher Top-3 KL only (fixed pairwise margin)
+  - config: ../experiments/method_active_isolate_base.yaml
+    matrix:
+      name: [active-isolate-kl]
+      seed: [42, 44]
+      attack.train.pair_margin_mode: [fixed]
+      attack.train.teacher_kl_weight: [6.0]
+      attack.train.teacher_kl_topk: [3]
+      attack.train.rank_weight: [1.0]
+  # C) Both: teacher-margin + strong Top-3 KL
+  - config: ../experiments/method_active_isolate_base.yaml
+    matrix:
+      name: [active-isolate-both]
+      seed: [42, 44]
+      attack.train.pair_margin_mode: [teacher]
+      attack.train.pair_gamma: [0.6]
+      attack.train.teacher_kl_weight: [8.0]
+      attack.train.teacher_kl_topk: [3]
+      attack.train.rank_weight: [0.7]
+  # D) Both + adjacent-only pairwise (gentler tail)
+  - config: ../experiments/method_active_isolate_base.yaml
+    matrix:
+      name: [active-isolate-adj]
+      seed: [42, 44]
+      attack.train.pair_margin_mode: [teacher]
+      attack.train.pair_gamma: [0.5]
+      attack.train.pair_adjacent_only: [true]
+      attack.train.teacher_kl_weight: [6.0]
+      attack.train.teacher_kl_topk: [3]
+      attack.train.rank_weight: [0.5]
+  # E) Head-heavy: very strong Top-3 KL, mild rank
+  - config: ../experiments/method_active_isolate_base.yaml
+    matrix:
+      name: [active-isolate-head]
+      seed: [42, 44]
+      attack.train.pair_margin_mode: [teacher]
+      attack.train.pair_gamma: [0.5]
+      attack.train.teacher_kl_weight: [12.0]
+      attack.train.teacher_kl_topk: [3]
+      attack.train.rank_weight: [0.4]
+      attack.train.score_weight: [1.0]

@@ -1,0 +1,89 @@
+name: lorasteer-hf-single-gpu
+# Drop-in override of hf_base.yaml for one visible GPU.
+# Usage:
+#   python -m lorasteer.cli run \
+#     --config configs/experiments/hf_base_single_gpu.yaml \
+#     --output-root outputs_hf --set name=smoke-single --set seed=42
+output_root: outputs_hf
+seed: 42
+deterministic: false
+model:
+  victim:
+    backend: hf
+    model_name_or_path: NousResearch/Llama-2-7b-hf
+    device: cuda:0
+    dtype: float16
+    rank: 8
+    alpha: 16
+    dropout: 0.05
+    target_modules: [q_proj, v_proj]
+    trainable: true
+    max_length: 512
+    randomize_adapter: true
+    adapter_seed: 1234
+    adapter_scale: 0.7
+  proxy:
+    backend: hf
+    model_name_or_path: NousResearch/Llama-2-7b-hf
+    device: cuda:0
+    dtype: float16
+    rank: 8
+    alpha: 16
+    dropout: 0.05
+    target_modules: [q_proj, v_proj]
+    trainable: true
+    max_length: 512
+oracle:
+  top_k: 50
+  score_type: logprob
+  temperature: 1.0
+  expose_full_logits: false
+  averaging_repeats: 1
+network:
+  enabled: false
+defense:
+  kind: none
+data:
+  root: data/prompt_sets
+  prompt_pool_id: unique3000
+evaluation:
+  split: dev
+  batch_size: 8
+  top_k: 10
+attack:
+  method: lora_steer_spwr
+  total_budget: 2000
+  probe_budget: 400
+  probe_batch_size: 8
+  probe_directions: 25
+  probe_sigma: 0.01
+  probe_eta: 1.0
+  fit_fraction: 0.9
+  query_selection: sequential
+  query_seed: 42
+  init: steer
+  objective: fvccd
+  checkpoint_every_steps: 50
+  train:
+    lr: 0.0001
+    batch_size: 4
+    epochs: 3
+    temperature: 1.0
+    weight_decay: 0.0
+    grad_clip: 1.0
+    objective: fvccd
+    rank_weight: 1.0
+    score_weight: 1.0
+  spwr:
+    lr: 0.0005
+    batch_size: 4
+    epochs: 1
+    temperature: 1.0
+    lambda_abs: 1.0
+    lambda_win: 0.1
+    lambda_reg: 0.5
+    tau: 1.0
+    margin_min: 0.0
+    margin_max: 2.0
+    grad_clip: 1.0
+    weight_decay: 0.0

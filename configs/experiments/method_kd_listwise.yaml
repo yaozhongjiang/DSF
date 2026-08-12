@@ -1,0 +1,7 @@
+name: kd-listwise
+attack:
+  method: kd_listwise
+  probe_budget: 0
+  init: random
+  query_selection: sequential
+  objective: listwise

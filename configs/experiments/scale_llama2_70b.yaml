@@ -1,0 +1,30 @@
+name: scale-llama2-70b
+model:
+  victim:
+    model_name_or_path: NousResearch/Llama-2-70b-hf
+    device: cuda:0
+    dtype: float16
+    load_in_4bit: true
+    max_length: 192
+    trainable: false
+    device_map: {"": 0}
+    max_memory: {"0": "75GiB", "cpu": "0GiB"}
+    gradient_checkpointing: false
+  proxy:
+    model_name_or_path: NousResearch/Llama-2-70b-hf
+    device: cuda:1
+    dtype: float16
+    load_in_4bit: true
+    max_length: 192
+    trainable: true
+    randomize_adapter: false
+    device_map: {"": 1}
+    max_memory: {"1": "75GiB", "cpu": "0GiB"}
+    gradient_checkpointing: true
+attack:
+  method: lora_steer
+  probe_batch_size: 1
+  train:
+    batch_size: 1
+evaluation:
+  batch_size: 1

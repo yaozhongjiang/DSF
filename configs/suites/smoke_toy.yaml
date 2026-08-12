@@ -1,0 +1,29 @@
+defaults_config: ../experiments/base.yaml
+defaults:
+  attack:
+    total_budget: 64
+    probe_budget: 16
+    probe_batch_size: 4
+    probe_directions: 3
+    checkpoint_every_steps: 1
+    train:
+      epochs: 1
+      batch_size: 8
+    spwr:
+      epochs: 1
+      batch_size: 8
+  evaluation:
+    batch_size: 32
+experiments:
+  - config: ../experiments/method_same_base_kd.yaml
+    matrix:
+      seed: [42]
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42]
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix:
+      seed: [42]
+  - config: ../experiments/method_kd_pairwise.yaml
+    matrix:
+      seed: [42]

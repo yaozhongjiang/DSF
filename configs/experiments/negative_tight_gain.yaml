@@ -1,0 +1,11 @@
+name: negative-tight-gain
+attack:
+  method: negative_tight_gain
+  init: steer
+  query_selection: sequential
+  objective: fvccd
+  fit_fraction: 0.75
+  negative:
+    lr: 0.0005
+    batch_size: 8
+    epochs: 3

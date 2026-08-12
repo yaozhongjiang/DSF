@@ -1,0 +1,81 @@
+# Formal BEAD midD vs Active / dual-ρ80 / DSF-ActMid (3 seeds).
+name: paper_bead_dsf_midd_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+  defense:
+    kind: none
+# midD: strong HARDENED + delayed LOW, rate-limit disabled
+midd_overrides: &midd
+  - "defense.kind=bead"
+  - "defense.bead.enabled=true"
+  - "defense.bead.use_tacm=true"
+  - "defense.bead.use_cbve=true"
+  - "defense.bead.use_aadr=true"
+  - "defense.bead.weights=[0.5, 0.5, 0.8, 1.6, 1.8, 0.6]"
+  - "defense.bead.bias=-0.7"
+  - "defense.bead.ema_rho=0.4"
+  - "defense.bead.enter_hardened=0.2"
+  - "defense.bead.enter_low=0.85"
+  - "defense.bead.exit_hardened=0.12"
+  - "defense.bead.exit_low=0.7"
+  - "defense.bead.cooldown_requests=6"
+  - "defense.bead.force_hardened_after=24"
+  - "defense.bead.force_low_after=200"
+  - "defense.bead.rate_limit_after_low=100000"
+  - "defense.bead.hardened={top_k: 5, temperature: 1.45, quantization: 0.12, noise_bound: 0.1, near_tie_margin: 0.4, preserve_winner_margin: 99.0}"
+  - "defense.bead.low={top_k: 1}"
+  - "defense.bead.feature={history_size: 128, burst_window_seconds: 60, burst_reference_calls: 12, score_reference_calls: 20, repeat_similarity: 0.92, boundary_margin: 0.25}"
+experiments:
+  # --- no defense ---
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      name: [active-kd-pairwise-nodef]
+      seed: [42, 43, 44]
+      defense.kind: [none]
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho80-nodef]
+      seed: [42, 43, 44]
+      defense.kind: [none]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [0]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [active-dsf-actmid-nodef]
+      seed: [42, 43, 44]
+      defense.kind: [none]
+  # --- BEAD midD ---
+  - config: ../experiments/method_active_pairwise.yaml
+    overrides: *midd
+    matrix:
+      name: [active-kd-pairwise-bead-midD]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse.yaml
+    overrides: *midd
+    matrix:
+      name: [active-dual-rho80-bead-midD]
+      seed: [42, 43, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [0]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: *midd
+    matrix:
+      name: [active-dsf-actmid-bead-midD]
+      seed: [42, 43, 44]

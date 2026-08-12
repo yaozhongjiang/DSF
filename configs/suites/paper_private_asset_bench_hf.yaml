@@ -1,0 +1,67 @@
+# PrivateAssetBench: recover adapter-only decision/policy/style assets under literal B.
+name: paper_private_asset_bench_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+    proxy:
+      max_length: 256
+      gradient_checkpointing: true
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    total_budget: 2000
+experiments:
+  # --- Decision boundary (primary PUR / PDA) ---
+  - config: ../experiments/real_decision_random_kd.yaml
+    matrix:
+      name: [pab-decision-random-kd]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    matrix:
+      name: [pab-decision-active-pairwise]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_lora.yaml
+    matrix:
+      name: [pab-decision-lora]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_dsf_actmid.yaml
+    matrix:
+      name: [pab-decision-dsf-actmid]
+      seed: [42, 43, 44]
+  # --- Private policy ---
+  - config: ../experiments/real_policy_random_kd.yaml
+    matrix:
+      name: [pab-policy-random-kd]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_policy_active_pairwise.yaml
+    matrix:
+      name: [pab-policy-active-pairwise]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_policy_lora.yaml
+    matrix:
+      name: [pab-policy-lora]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_policy_dsf_actmid.yaml
+    matrix:
+      name: [pab-policy-dsf-actmid]
+      seed: [42, 43, 44]
+  # --- Private style / template ---
+  - config: ../experiments/real_style_random_kd.yaml
+    matrix:
+      name: [pab-style-random-kd]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_style_lora.yaml
+    matrix:
+      name: [pab-style-lora]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_style_dsf_actmid.yaml
+    matrix:
+      name: [pab-style-dsf-actmid]
+      seed: [42, 43, 44]

@@ -1,0 +1,12 @@
+# DP vs non-private SST-2 victims (optional appendix).
+name: paper_dp_optional_hf
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/dp_sst2_spwr.yaml
+    overrides: ["name=dp-sst2-spwr"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/dp_sst2_spwr.yaml
+    overrides:
+      - "name=nonprivate-sst2-spwr"
+      - "model.victim.adapter_path=artifacts/victims/sst2_nonprivate"
+    matrix: {seed: [42, 43, 44]}

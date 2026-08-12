@@ -1,0 +1,12 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/cross_l2_mistral.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/cross_l2_qwen2.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/same_mistral.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/same_qwen2.yaml
+    matrix: {seed: [42, 43, 44]}

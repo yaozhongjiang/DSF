@@ -1,0 +1,7 @@
+name: active-kd-pairwise
+attack:
+  method: active_kd_pairwise
+  probe_budget: 0
+  init: random
+  query_selection: active
+  objective: pairwise

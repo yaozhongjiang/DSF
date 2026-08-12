@@ -1,0 +1,8 @@
+name: standard-zeroth-order
+attack:
+  method: standard_zeroth_order
+  probe_budget: 0
+  init: random
+  query_selection: sequential
+  # Explicit: previously used silent ZerothOrderConfig default (0.05).
+  zo_lr: 0.05

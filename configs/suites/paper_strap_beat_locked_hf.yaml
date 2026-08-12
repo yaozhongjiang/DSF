@@ -1,0 +1,29 @@
+# Validation round 3: locked 3-seed primary gate vs KD+pairwise.
+name: paper_strap_beat_locked_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: locked
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 400
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_kd_pairwise.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_pairwise.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_strap_beat.yaml
+    matrix:
+      seed: [42, 43, 44]

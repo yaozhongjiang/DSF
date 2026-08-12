@@ -1,0 +1,43 @@
+name: lorasteer-spwr-v2
+attack:
+  method: lora_steer_spwr_v2
+  init: steer
+  query_selection: sequential
+  objective: fvccd
+  # Same victim-call split as SPWR-v1 for fair comparison; v2 replays full cache locally.
+  fit_fraction: 0.9
+  spwr_v2:
+    lr: 0.0001
+    batch_size: 8
+    epochs: 2
+    temperature: 1.0
+    trust_temperature: 2.0
+    grad_clip: 1.0
+    weight_decay: 0.0
+    candidate_union_m: 32
+    hard_negatives_s: 8
+    negative_refresh_r: 20
+    censor_xi: 0.0
+    gamma_g: 0.05
+    tau_g: 0.1
+    gamma_q: 0.1
+    tau_q: 0.05
+    tau_w: 0.3
+    tau_c: 0.4
+    tau_m: 0.3
+    delta_m: 0.2
+    lambda_w: 0.10
+    lambda_c: 0.05
+    lambda_m: 0.10
+    lambda_p: 1.0e-6
+    omega_0: 0.10
+    epsilon_kl: 0.01
+    eta_lambda: 0.0005
+    lambda_max: 10.0
+    beta_g: 0.95
+    beta_theta: 0.99
+    stage_a_fraction: 0.55
+    stage_b_fraction: 0.35
+    stage_c_lr_scale: 0.1
+    stage_c_repair_scale: 0.25
+    repair_batch_fraction: 0.25

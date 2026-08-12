@@ -1,0 +1,87 @@
+# Dual-fuse tune: raise ρ, strengthen tail, head≻tail safe fusion (seeds 42+44).
+name: paper_dual_fuse_tune_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  # Reference: best prior dual (ρ=0.7 fixed)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho70]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.7]
+      attack.dual_fuse.fuse_mode: [fixed]
+  # A) Higher fixed ρ
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho75]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.75]
+      attack.dual_fuse.fuse_mode: [fixed]
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho80]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+  # B) Stronger tail: γ↑ + extra epoch, keep ρ=0.75
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-tailhot]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.75]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.tail_pair_gamma: [1.0]
+      attack.dual_fuse.tail_epochs: [4]
+      attack.dual_fuse.tail_rank_weight: [1.25]
+  # C) Stronger tail + higher ρ
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-tailhot80]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.tail_pair_gamma: [1.0]
+      attack.dual_fuse.tail_epochs: [4]
+      attack.dual_fuse.tail_rank_weight: [1.25]
+  # D) Head≻tail safe Top-1 (loose γ_safe, high ρ cap)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-safe1]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [safe_top1]
+      attack.dual_fuse.safe_gamma: [0.02]
+  # E) Head≻tail safe Top-k (protect T10 membership while mixing)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-safek]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [safe_topk]
+      attack.dual_fuse.safe_gamma: [0.02]
+  # F) Safe min(Top-1, Top-k) — strictest head-preserving mix
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-safemin]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [safe]
+      attack.dual_fuse.safe_gamma: [0.02]

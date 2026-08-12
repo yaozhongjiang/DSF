@@ -1,0 +1,76 @@
+# Next mechanisms vs Active / phase67: PCGrad + Dual-specialist fusion (seeds 42+44).
+name: paper_mech_next_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  # phase67 reference (known tiny win)
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-phase67]
+      seed: [42, 44]
+      attack.train.isolate_schedule: [phase]
+      attack.train.isolate_phase_split: [0.67]
+      attack.train.isolate_late_teacher_kl_weight: [2.0]
+      attack.train.isolate_late_pair_gamma: [0.6]
+  # A) PCGrad on vanilla Active (FVCCD ↔ pairwise)
+  - config: ../experiments/method_active_pcgrad.yaml
+    matrix:
+      name: [active-pcgrad-sym]
+      seed: [42, 44]
+      attack.train.pcgrad: [symmetric]
+      attack.train.teacher_kl_weight: [0.0]
+  # B) PCGrad protect-head (project pairwise)
+  - config: ../experiments/method_active_pcgrad.yaml
+    matrix:
+      name: [active-pcgrad-pair]
+      seed: [42, 44]
+      attack.train.pcgrad: [project_pair]
+      attack.train.teacher_kl_weight: [0.0]
+  # C) PCGrad on conflicting KL+TM pair (the known tradeoff)
+  - config: ../experiments/method_active_pcgrad.yaml
+    matrix:
+      name: [active-pcgrad-tmkl]
+      seed: [42, 44]
+      attack.train.pcgrad: [symmetric]
+      attack.train.teacher_kl_weight: [6.0]
+      attack.train.pair_margin_mode: [teacher]
+      attack.train.pair_gamma: [0.6]
+  # D) Dual-specialist fusion ρ=0.5
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho50]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.5]
+      attack.dual_fuse.fuse_mode: [fixed]
+  # E) Dual-specialist, more tail (ρ=0.7)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho70]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.7]
+      attack.dual_fuse.fuse_mode: [fixed]
+  # F) Dual-specialist Top-1-safe fusion (ρ capped by safe_rho)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-safe]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.7]
+      attack.dual_fuse.fuse_mode: [safe_top1]

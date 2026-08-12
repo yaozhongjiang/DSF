@@ -1,0 +1,7 @@
+name: active-kd
+attack:
+  method: active_kd
+  probe_budget: 0
+  init: random
+  query_selection: active
+  objective: candidate_kd

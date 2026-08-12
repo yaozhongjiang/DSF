@@ -1,0 +1,67 @@
+name: real-policy-dsf-actmid
+keep_proxy_adapter: false
+model:
+  victim:
+    adapter_path: artifacts/victims/policy
+    trainable: false
+    randomize_adapter: false
+    max_length: 256
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 256
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/policy/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/policy/token_eval_prompts.json
+attack:
+  method: active_dual_fuse
+  total_budget: 2000
+  probe_budget: 0
+  init: random
+  query_selection: active
+  objective: pairwise
+  probe_batch_size: 1
+  train:
+    lr: 0.0001
+    batch_size: 2
+    epochs: 3
+    objective: pairwise
+  dual_fuse:
+    rho: 0.8
+    fuse_mode: fixed
+    w_mid: 0.25
+    safe_gamma: 0.05
+    head_epochs: 3
+    head_lr: 0.0001
+    head_teacher_kl_weight: 6.0
+    head_teacher_kl_topk: 3
+    head_rank_weight: 0.0
+    head_score_weight: 1.0
+    head_pair_margin_mode: fixed
+    head_winner_nll_weight: 0.5
+    mid_epochs: 3
+    mid_lr: 0.0001
+    mid_teacher_kl_weight: 0.0
+    mid_rank_weight: 1.0
+    mid_score_weight: 1.0
+    mid_pair_margin_mode: fixed
+    mid_pair_adjacent_only: false
+    mid_winner_nll_weight: 0.0
+    tail_epochs: 3
+    tail_lr: 0.0001
+    tail_teacher_kl_weight: 0.0
+    tail_rank_weight: 1.0
+    tail_score_weight: 1.0
+    tail_pair_margin_mode: teacher
+    tail_pair_gamma: 0.8
+    tail_pair_adjacent_only: false
+evaluation:
+  batch_size: 4
+  top_k: 10
+task_evaluation:
+  enabled: true
+  kind: private_policy
+  records: artifacts/tasks/policy/task_eval.json
+  batch_size: 2
+  max_new_tokens: 4

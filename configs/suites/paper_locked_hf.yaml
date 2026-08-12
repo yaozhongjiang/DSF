@@ -1,0 +1,15 @@
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  evaluation:
+    split: locked
+    batch_size: 16
+    top_k: 10
+experiments:
+  - config: ../experiments/method_same_base_kd.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_kd_pairwise.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix: {seed: [42, 43, 44]}

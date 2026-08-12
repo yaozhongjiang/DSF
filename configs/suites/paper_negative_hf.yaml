@@ -1,0 +1,16 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/negative_candidate_gain.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/negative_tight_gain.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/negative_winner_only.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/negative_gain_only.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/negative_full_base_anchor.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/negative_hybrid_base_anchor.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix: {seed: [42, 43, 44]}

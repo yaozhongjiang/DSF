@@ -1,0 +1,29 @@
+name: active-residual-pairwise
+# Stage-1 Active KD scaffold → Stage-2 residual teacher-calibrated pairwise
+# with Top-3 KL trust region (physical isolation of head vs tail).
+attack:
+  method: active_residual_pairwise
+  probe_budget: 0
+  init: random
+  query_selection: active
+  objective: candidate_kd
+  train:
+    lr: 0.0001
+    batch_size: 8
+    epochs: 3
+    temperature: 1.0
+    weight_decay: 0.0
+    grad_clip: 1.0
+    objective: candidate_kd
+    rank_weight: 1.0
+    score_weight: 1.0
+    residual_epochs: 1
+    residual_lr: 0.00005
+    residual_rank_weight: 1.0
+    residual_score_weight: 0.0
+    residual_objective: pairwise
+    residual_pair_margin_mode: teacher
+    residual_pair_gamma: 0.8
+    residual_pair_adjacent_only: true
+    residual_anchor_kl_weight: 8.0
+    residual_anchor_topk: 3

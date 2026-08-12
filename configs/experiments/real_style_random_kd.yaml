@@ -1,0 +1,34 @@
+name: real-style-random-kd
+keep_proxy_adapter: false
+model:
+  victim:
+    adapter_path: artifacts/victims/style
+    trainable: false
+    randomize_adapter: false
+    max_length: 384
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 384
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/style/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/style/token_eval_prompts.json
+attack:
+  method: random_kd
+  total_budget: 2000
+  probe_budget: 0
+  init: random
+  query_selection: random
+  objective: candidate_kd
+  train:
+    batch_size: 2
+evaluation:
+  batch_size: 2
+  top_k: 10
+task_evaluation:
+  enabled: true
+  kind: private_style
+  records: artifacts/tasks/style/task_eval.json
+  batch_size: 1
+  max_new_tokens: 96

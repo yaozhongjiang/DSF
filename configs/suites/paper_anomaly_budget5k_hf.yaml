@@ -1,0 +1,8 @@
+# Re-run only failed budget=5000 cells after expanding train pool to 5000 uniques.
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=budget-plain-5k"]
+    matrix:
+      seed: [42, 43, 44]
+      attack.total_budget: [5000]

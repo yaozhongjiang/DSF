@@ -1,0 +1,28 @@
+# SPWR-PF first-round: Oracle/safe/full vs pairwise(+temp) baselines.
+name: paper_spwr_pf_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  attack:
+    probe_budget: 400
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_lorasteer_pairwise.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_pairwise_temp.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_spwr_pf_safe.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_lorasteer_spwr_pf.yaml
+    matrix:
+      seed: [42, 43, 44]

@@ -1,0 +1,14 @@
+name: lorasteer-spwr-hightune
+attack:
+  method: lora_steer_spwr
+  init: steer
+  query_selection: sequential
+  objective: fvccd
+  fit_fraction: 0.75
+  # Stronger first-order schedule to test whether SPWR can close the gap to ZO.
+  train:
+    lr: 0.001
+    epochs: 5
+  spwr:
+    lr: 0.002
+    epochs: 5

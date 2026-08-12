@@ -1,0 +1,10 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+      model.proxy.rank: [2, 4, 8, 16]
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+      oracle.top_k: [10, 20, 50, 100, -1]

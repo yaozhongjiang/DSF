@@ -1,0 +1,22 @@
+name: active-calibrated-pairwise
+# Single-stage Active + pairwise with Teacher-Calibrated Margin (no residual).
+attack:
+  method: active_kd_pairwise
+  probe_budget: 0
+  init: random
+  query_selection: active
+  objective: pairwise
+  train:
+    lr: 0.0001
+    batch_size: 8
+    epochs: 3
+    temperature: 1.0
+    weight_decay: 0.0
+    grad_clip: 1.0
+    objective: pairwise
+    rank_weight: 1.0
+    score_weight: 1.0
+    pair_margin_mode: teacher
+    pair_gamma: 0.8
+    pair_adjacent_only: false
+    pair_margin: 0.0

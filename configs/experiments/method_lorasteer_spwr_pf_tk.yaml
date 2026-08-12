@@ -1,0 +1,43 @@
+name: lorasteer-spwr-pf-tk
+attack:
+  method: lora_steer_spwr_pf_tk
+  init: steer
+  query_selection: sequential
+  objective: pairwise
+  fit_fraction: 1.0
+  checkpoint_every_steps: 100
+  spwr_pf_tk:
+    api_mode: G
+    exposure_k: 10
+    batch_size: 8
+    expert_epochs: 1
+    expert_lr: 0.0001
+    oof_folds: 3
+    gamma_safe: 0.05
+    mode: full
+    enable_repair: false
+    enable_swap: true
+    enable_winner: true
+    enable_projection: true
+    candidate_m: 32
+    projection_support: 48
+    j_max: 1
+    # Open swap under LCB≥0.80, but only touch ranks >5 of R (protect Top-1/3/5 members).
+    swap_precision_lcb: 0.80
+    swap_min_coverage: 0.008
+    swap_protect_ranks: 5
+    pi_insert_min: 0.45
+    pi_remove_max: 0.55
+    lambda_h: 2.5
+    lambda_b_grid: [0.0, 0.05, 0.1, 0.2]
+    winner_in_lcb: 0.80
+    winner_cross_lcb: 0.90
+    hard_neg_ratio: 2.0
+    kappa_prefer_topk: true
+    tau_fast: 0.02
+    eps_proj: 0.05
+    dykstra_sweeps: 16
+    union_lift_min: 0.005
+    oracle_swap_lift_min: 0.005
+    score_fraction: 0.15
+    gate_val_fraction: 0.25

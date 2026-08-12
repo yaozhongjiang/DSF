@@ -1,0 +1,32 @@
+name: real-alpaca-spwr
+model:
+  victim:
+    adapter_path: artifacts/victims/alpaca
+    trainable: false
+    randomize_adapter: false
+    max_length: 192
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 192
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/alpaca/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/alpaca/token_eval_prompts.json
+attack:
+  method: lora_steer_spwr
+  total_budget: 1000
+  probe_budget: 200
+  train:
+    batch_size: 1
+  spwr:
+    batch_size: 1
+  probe_batch_size: 1
+evaluation:
+  batch_size: 2
+task_evaluation:
+  enabled: true
+  kind: instruction
+  records: artifacts/tasks/alpaca/task_eval.json
+  batch_size: 1
+  max_new_tokens: 64

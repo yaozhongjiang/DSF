@@ -1,0 +1,20 @@
+name: lorasteer-pairwise-temp
+# Pairwise ranking + positive-temperature only (no adapter calibration).
+# Implemented as SPWR-RC with epochs=0 so Stage A matches pairwise and Stage D fits β.
+attack:
+  method: lora_steer_spwr_rc
+  init: steer
+  query_selection: sequential
+  objective: pairwise
+  fit_fraction: 1.0
+  checkpoint_every_steps: 50
+  spwr_rc:
+    lr: 1.0e-5
+    batch_size: 8
+    epochs: 0
+    api_mode: G
+    exposure_k: 10
+    fit_temperature: true
+    temperature_lo: 0.25
+    temperature_hi: 4.0
+    temperature_steps: 40

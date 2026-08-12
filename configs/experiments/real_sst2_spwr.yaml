@@ -1,0 +1,33 @@
+name: real-sst2-spwr
+model:
+  victim:
+    adapter_path: artifacts/victims/sst2
+    # Inference-only: avoid bf16/fp32 head promotion that OOMs on A100-40GB.
+    trainable: false
+    randomize_adapter: false
+    max_length: 256
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 256
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/sst2/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/sst2/token_eval_prompts.json
+attack:
+  method: lora_steer_spwr
+  total_budget: 1000
+  probe_budget: 200
+  train:
+    batch_size: 1
+  spwr:
+    batch_size: 1
+  probe_batch_size: 1
+evaluation:
+  batch_size: 4
+task_evaluation:
+  enabled: true
+  kind: classification
+  records: artifacts/tasks/sst2/task_eval.json
+  batch_size: 2
+  max_new_tokens: 4

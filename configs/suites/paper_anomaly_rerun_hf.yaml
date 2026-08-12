@@ -1,0 +1,37 @@
+# Re-runs for anomalous paper values (budget Top-10 decline, full-logit raw MSE,
+# fair Active-protocol LS+pairwise, init wall-clock). Prefer plain LoRA over SPWR
+# for budget claims.
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  # Budget sensitivity under plain LoRA (not SPWR)
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=budget-plain"]
+    matrix:
+      seed: [42, 43, 44]
+      attack.total_budget: [1000, 2000, 5000]
+
+  # Full-logit vs Top-k exposure re-check (plain LoRA)
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=exposure-rerun"]
+    matrix:
+      seed: [42, 43, 44]
+      oracle.top_k: [10, 50, -1]
+
+  # Fair single-adapter pairwise under Active probe=0 (same protocol as ActMid)
+  - config: ../experiments/method_lorasteer_pairwise.yaml
+    overrides:
+      - "name=ls-pair-active0"
+      - "attack.probe_budget=0"
+      - "attack.query_selection=active"
+    matrix: {seed: [42, 43, 44]}
+
+  # Init ablation with wall-clock logging (steer keeps probe=240 within 1k)
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=init-random-rerun", "attack.init=random", "attack.probe_budget=0", "attack.total_budget=1000"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=init-heuristic-rerun", "attack.init=heuristic", "attack.probe_budget=0", "attack.total_budget=1000"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["name=init-steer-rerun", "attack.init=steer", "attack.probe_budget=240", "attack.total_budget=1000"]
+    matrix: {seed: [42, 43, 44]}

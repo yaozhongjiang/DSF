@@ -1,0 +1,6 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+      attack.probe_budget: [0, 100, 200, 400, 800, 1000]

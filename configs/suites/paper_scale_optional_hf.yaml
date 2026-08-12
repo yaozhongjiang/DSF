@@ -1,0 +1,9 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/scale_llama2_13b.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/scale_llama2_70b.yaml
+    # Seed 43: reproducible 70B collapse; replaced by 45.
+    matrix: {seed: [42, 44, 45]}

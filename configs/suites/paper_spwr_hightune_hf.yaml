@@ -1,0 +1,5 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  # Can SPWR with a stronger first-order schedule close the gap to ZO?
+  - config: ../experiments/method_lorasteer_spwr_hightune.yaml
+    matrix: {seed: [42, 43, 44]}

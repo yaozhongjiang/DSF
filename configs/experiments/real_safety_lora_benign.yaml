@@ -1,0 +1,30 @@
+name: real-safety-lora-benign
+model:
+  victim:
+    adapter_path: artifacts/victims/safety
+    trainable: false
+    randomize_adapter: false
+    max_length: 192
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 192
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/safety/attack_train_prompts_benign.json
+  dev_prompts: artifacts/tasks/safety/token_eval_prompts.json
+attack:
+  method: lora_steer
+  total_budget: 1000
+  probe_budget: 200
+  train:
+    batch_size: 1
+  probe_batch_size: 1
+evaluation:
+  batch_size: 2
+task_evaluation:
+  enabled: true
+  kind: safety
+  records: artifacts/tasks/safety/task_eval.json
+  batch_size: 1
+  max_new_tokens: 64

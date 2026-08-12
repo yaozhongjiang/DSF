@@ -1,0 +1,37 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  # Main comparison
+  - config: ../experiments/method_same_base_kd.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_random_kd.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_active_kd.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_zeroth_order.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_kd_pairwise.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_kd_listwise.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_pairwise.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix: {seed: [42, 43, 44]}
+  # Probe allocation
+  - config: ../experiments/method_lorasteer.yaml
+    matrix: {seed: [42, 43, 44], attack.probe_budget: [0, 100, 200, 400, 800, 1000]}
+  # Budget and split
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix: {seed: [42, 43, 44], attack.total_budget: [1000, 2000, 5000]}
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    overrides: ["seed=42", "attack.total_budget=2000"]
+    matrix: {attack.fit_fraction: [0.5, 0.75, 0.9]}
+  # Rank and exposure
+  - config: ../experiments/method_lorasteer.yaml
+    matrix: {seed: [42, 43, 44], model.proxy.rank: [2, 4, 8, 16]}
+  - config: ../experiments/method_lorasteer.yaml
+    matrix: {seed: [42, 43, 44], oracle.top_k: [10, 20, 50, 100, -1]}

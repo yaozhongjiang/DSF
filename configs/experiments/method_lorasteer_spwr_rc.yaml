@@ -1,0 +1,43 @@
+name: lorasteer-spwr-rc
+attack:
+  method: lora_steer_spwr_rc
+  init: steer
+  query_selection: sequential
+  objective: pairwise
+  # Stage A uses the full remaining budget for pairwise (matched to pairwise baseline).
+  # Stage B/C are local rank-constrained coarse calibration (+ optional β).
+  fit_fraction: 1.0
+  checkpoint_every_steps: 50
+  spwr_rc:
+    lr: 1.0e-5
+    batch_size: 8
+    epochs: 2
+    grad_clip: 1.0
+    weight_decay: 0.0
+    lambda_p: 1.0e-6
+    api_mode: G
+    exposure_k: 10
+    train_fraction: 0.80
+    guard_fraction: 0.10
+    alpha_1: 0.25
+    alpha_k: 0.25
+    mu_1_max: 0.25
+    mu_k_max: 0.15
+    m_1_max: 0.30
+    eps_tie: 1.0e-4
+    lambda_1: 0.10
+    lambda_k: 0.10
+    active_threshold: 0.05
+    max_active_constraints: 32
+    trust_radius_scale: 1.0e-3
+    backtrack_factor: 0.5
+    max_backtrack: 5
+    eps_guard_t1: 0.0
+    eps_guard_tk: 0.0
+    eps_guard_kl: 0.0
+    guard_eval_prompts: 64
+    constraint_penalty: 5.0
+    fit_temperature: true
+    temperature_lo: 0.25
+    temperature_hi: 4.0
+    temperature_steps: 40

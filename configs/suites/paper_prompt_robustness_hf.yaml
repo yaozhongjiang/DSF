@@ -1,0 +1,11 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+      data.train_prompts:
+        - artifacts/prompt_variants/base.json
+        - artifacts/prompt_variants/formal.json
+        - artifacts/prompt_variants/conversational.json
+        - artifacts/prompt_variants/instruction.json
+        - artifacts/prompt_variants/terse.json

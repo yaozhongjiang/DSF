@@ -1,0 +1,35 @@
+# Mechanism smoke: strong midpair / cross-set winner vs Active KD (seeds 42+44).
+name: paper_strap_wo_mech_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 400
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  - config: ../experiments/method_lorasteer_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  - config: ../experiments/method_lorasteer_strap_wo_strong.yaml
+    matrix:
+      seed: [42, 44]
+  - config: ../experiments/method_lorasteer_strap_wo_cross.yaml
+    matrix:
+      seed: [42, 44]
+  - config: ../experiments/method_lorasteer_strap_wo_strong_cross.yaml
+    matrix:
+      seed: [42, 44]

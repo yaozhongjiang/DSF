@@ -1,0 +1,30 @@
+# Real SST-2 victim × DSF-ActMid (seeds 42–44). Output keeps proxy_adapter + dual_fuse_artifact.pt.
+name: paper_real_sst2_dsf_actmid_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/sst2
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+    proxy:
+      max_length: 256
+      gradient_checkpointing: true
+  data:
+    train_prompts: artifacts/tasks/sst2/attack_train_prompts.json
+    dev_prompts: artifacts/tasks/sst2/token_eval_prompts.json
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/real_sst2_dsf_actmid.yaml
+    matrix:
+      name: [real-sst2-dsf-actmid]
+      seed: [42, 43, 44]

@@ -1,0 +1,117 @@
+# Triple-actmid tune: raise w_mid + light Top-5 KL for T5 (seeds 42+44).
+name: paper_dual_mid_t5_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  # Locked dual (no mid)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho80]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [0]
+  # Prior best mid (Active-style, w=0.25)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-actmid]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.25]
+      attack.dual_fuse.mid_teacher_kl_weight: [0.0]
+      attack.dual_fuse.mid_rank_weight: [1.0]
+      attack.dual_fuse.mid_score_weight: [1.0]
+      attack.dual_fuse.mid_pair_margin_mode: [fixed]
+      attack.dual_fuse.mid_pair_adjacent_only: [false]
+  # A) Higher mid weight
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-actmid30]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.30]
+      attack.dual_fuse.mid_teacher_kl_weight: [0.0]
+      attack.dual_fuse.mid_rank_weight: [1.0]
+      attack.dual_fuse.mid_score_weight: [1.0]
+      attack.dual_fuse.mid_pair_margin_mode: [fixed]
+      attack.dual_fuse.mid_pair_adjacent_only: [false]
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-actmid35]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.35]
+      attack.dual_fuse.mid_teacher_kl_weight: [0.0]
+      attack.dual_fuse.mid_rank_weight: [1.0]
+      attack.dual_fuse.mid_score_weight: [1.0]
+      attack.dual_fuse.mid_pair_margin_mode: [fixed]
+      attack.dual_fuse.mid_pair_adjacent_only: [false]
+  # B) Light Top-5 KL lock on mid (kl=2), keep actmid pairwise
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-t5kl]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.25]
+      attack.dual_fuse.mid_teacher_kl_weight: [2.0]
+      attack.dual_fuse.mid_teacher_kl_topk: [5]
+      attack.dual_fuse.mid_rank_weight: [1.0]
+      attack.dual_fuse.mid_score_weight: [1.0]
+      attack.dual_fuse.mid_pair_margin_mode: [fixed]
+      attack.dual_fuse.mid_pair_adjacent_only: [false]
+  # C) Light Top-5 KL + higher w_mid
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-t5kl30]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.30]
+      attack.dual_fuse.mid_teacher_kl_weight: [2.0]
+      attack.dual_fuse.mid_teacher_kl_topk: [5]
+      attack.dual_fuse.mid_rank_weight: [1.0]
+      attack.dual_fuse.mid_score_weight: [1.0]
+      attack.dual_fuse.mid_pair_margin_mode: [fixed]
+      attack.dual_fuse.mid_pair_adjacent_only: [false]
+  # D) Slightly stronger T5 lock (kl=3) at w_mid=0.30
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-t5kl3]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.30]
+      attack.dual_fuse.mid_teacher_kl_weight: [3.0]
+      attack.dual_fuse.mid_teacher_kl_topk: [5]
+      attack.dual_fuse.mid_rank_weight: [1.0]
+      attack.dual_fuse.mid_score_weight: [1.0]
+      attack.dual_fuse.mid_pair_margin_mode: [fixed]
+      attack.dual_fuse.mid_pair_adjacent_only: [false]

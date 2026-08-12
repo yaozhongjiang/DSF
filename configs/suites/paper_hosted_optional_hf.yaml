@@ -1,0 +1,4 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/hosted_owned_spwr.yaml
+    matrix: {seed: [42, 43, 44]}

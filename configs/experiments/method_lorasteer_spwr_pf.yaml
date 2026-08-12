@@ -1,0 +1,29 @@
+name: lorasteer-spwr-pf
+attack:
+  method: lora_steer_spwr_pf
+  init: steer
+  query_selection: sequential
+  objective: pairwise
+  fit_fraction: 1.0
+  checkpoint_every_steps: 100
+  spwr_pf:
+    api_mode: G
+    exposure_k: 10
+    batch_size: 8
+    expert_epochs: 1
+    expert_lr: 0.0001
+    oof_folds: 3
+    gamma_safe: 0.05
+    enable_repair: true
+    mode: full
+    # Keep π₀=0.80 only — do not cascade to weaker targets (corruption risk).
+    gate_precision_lcb: 0.80
+    gate_precision_targets: [0.80]
+    gate_min_empirical_precision: 0.80
+    gate_min_coverage: 0.02
+    gate_val_fraction: 0.25
+    gate_require_consensus: true
+    gate_min_alt_agree: 2
+    selector_confidence: 0.80
+    oracle_delta_top1: 0.005
+    oracle_delta_topk: 0.01

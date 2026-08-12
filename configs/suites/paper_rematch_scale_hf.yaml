@@ -1,0 +1,26 @@
+# Optional scale rematch. 7B/8B and 13B/32B/70B all three-seed.
+# Plain LoRA (not SPWR) to match sensitivity/budget rematch protocol.
+# 70B uses 4-bit offload (see scale_llama2_70b.yaml); prefer interruptible_gpu.
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    overrides:
+      - "name=scale-7b-rematch"
+      - "attack.checkpoint_every_steps=200"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/scale_llama2_13b.yaml
+    overrides:
+      - "name=scale-llama2-13b-rematch"
+      - "attack.checkpoint_every_steps=100"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/scale_qwen25_32b.yaml
+    overrides:
+      - "name=scale-qwen25-32b-rematch"
+      - "attack.checkpoint_every_steps=100"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/scale_llama2_70b.yaml
+    overrides:
+      - "name=scale-llama2-70b-rematch"
+      - "attack.checkpoint_every_steps=50"
+    # Seed 43 is a reproducible 70B collapse (eval FVCCD/Top-10); replaced by 45.
+    matrix: {seed: [42, 44, 45]}

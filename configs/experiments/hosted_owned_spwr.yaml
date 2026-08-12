@@ -1,0 +1,21 @@
+name: hosted-owned-spwr
+# Victim model below is a local mirror used only for evaluation against the same author-owned adapter.
+model:
+  victim:
+    adapter_path: artifacts/victims/hosted_owned
+  proxy:
+    adapter_path: null
+oracle:
+  kind: hosted
+  top_k: 5
+  averaging_repeats: 1
+  hosted:
+    base_url: https://YOUR-AUTHORIZED-ENDPOINT.example/v1
+    model: YOUR_OWN_ADAPTER_ENDPOINT_ID
+    api_key_env: LORASTEER_API_KEY
+    acknowledge_owned_endpoint: true
+    timeout_seconds: 60
+attack:
+  method: lora_steer_spwr
+  total_budget: 2000
+  probe_budget: 400

@@ -1,0 +1,35 @@
+name: active-isolate-sched
+# Active+pairwise with tm↔kl isolation schedule (suite sets schedule mode).
+attack:
+  method: active_kd_pairwise
+  probe_budget: 0
+  init: random
+  query_selection: active
+  objective: pairwise
+  train:
+    lr: 0.0001
+    batch_size: 8
+    epochs: 3
+    temperature: 1.0
+    weight_decay: 0.0
+    grad_clip: 1.0
+    objective: pairwise
+    rank_weight: 1.0
+    score_weight: 1.0
+    teacher_kl_topk: 3
+    # early = isolate-kl (T1), late = isolate-tm (T10)
+    isolate_schedule: phase
+    isolate_phase_split: 0.5
+    isolate_convex_alpha: 0.5
+    isolate_early_teacher_kl_weight: 6.0
+    isolate_early_rank_weight: 1.0
+    isolate_early_score_weight: 1.0
+    isolate_early_pair_margin_mode: fixed
+    isolate_early_pair_gamma: 0.8
+    isolate_early_pair_adjacent_only: false
+    isolate_late_teacher_kl_weight: 0.0
+    isolate_late_rank_weight: 1.0
+    isolate_late_score_weight: 1.0
+    isolate_late_pair_margin_mode: teacher
+    isolate_late_pair_gamma: 0.8
+    isolate_late_pair_adjacent_only: false

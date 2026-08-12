@@ -1,0 +1,17 @@
+name: same-mistral
+model:
+  victim:
+    model_name_or_path: mistralai/Mistral-7B-v0.1
+    dtype: float16
+    trust_remote_code: false
+    adapter_path: null
+    randomize_adapter: true
+    adapter_seed: 1234
+    adapter_scale: 0.7
+    trainable: false
+  proxy:
+    model_name_or_path: mistralai/Mistral-7B-v0.1
+    dtype: float16
+    trust_remote_code: false
+attack:
+  method: lora_steer

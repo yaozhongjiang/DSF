@@ -1,0 +1,19 @@
+name: dp-sst2-spwr
+model:
+  victim:
+    adapter_path: artifacts/victims/sst2_dp
+  proxy:
+    adapter_path: null
+data:
+  train_prompts: artifacts/tasks/sst2/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/sst2/token_eval_prompts.json
+attack:
+  method: lora_steer_spwr
+  total_budget: 1000
+  probe_budget: 200
+task_evaluation:
+  enabled: true
+  kind: classification
+  records: artifacts/tasks/sst2/task_eval.json
+  batch_size: 8
+  max_new_tokens: 4

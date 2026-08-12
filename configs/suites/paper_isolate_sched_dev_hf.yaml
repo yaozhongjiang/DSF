@@ -1,0 +1,37 @@
+# 3-seed confirmation: phase67 + linear vs Active KD+pairwise.
+name: paper_isolate_sched_dev_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-phase67]
+      seed: [42, 43, 44]
+      attack.train.isolate_schedule: [phase]
+      attack.train.isolate_phase_split: [0.67]
+      attack.train.isolate_late_teacher_kl_weight: [2.0]
+      attack.train.isolate_late_pair_gamma: [0.6]
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-linear]
+      seed: [42, 43, 44]
+      attack.train.isolate_schedule: [linear]
+      attack.train.isolate_late_teacher_kl_weight: [1.0]

@@ -1,0 +1,69 @@
+# Residual hyperparameter smoke vs Active KD (seeds 42+44).
+# Goal: lift T10 without destroying stage-1 Active-KD Top-1.
+name: paper_residual_tune_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  # Baselines: Active KD+pairwise and pure Active KD (stage-1 ceiling)
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  - config: ../experiments/method_active_kd.yaml
+    matrix:
+      seed: [42, 44]
+  # A) Gentle residual: tiny lr, weak KL, weak rank, soft margin
+  - config: ../experiments/method_active_residual_pairwise_v2.yaml
+    matrix:
+      name: [active-residual-gentle]
+      seed: [42, 44]
+      attack.train.residual_lr: [0.00001]
+      attack.train.residual_rank_weight: [0.3]
+      attack.train.residual_anchor_kl_weight: [2.0]
+      attack.train.residual_pair_gamma: [0.5]
+      attack.train.residual_score_weight: [0.0]
+  # B) SoftKD residual: keep some FVCCD in stage-2
+  - config: ../experiments/method_active_residual_pairwise_v2.yaml
+    matrix:
+      name: [active-residual-softkd]
+      seed: [42, 44]
+      attack.train.residual_lr: [0.00002]
+      attack.train.residual_rank_weight: [0.5]
+      attack.train.residual_anchor_kl_weight: [4.0]
+      attack.train.residual_pair_gamma: [0.8]
+      attack.train.residual_score_weight: [0.3]
+  # C) Micro residual: almost no motion, high KL lock, 2 residual epochs
+  - config: ../experiments/method_active_residual_pairwise_v2.yaml
+    matrix:
+      name: [active-residual-micro]
+      seed: [42, 44]
+      attack.train.residual_lr: [0.000005]
+      attack.train.residual_rank_weight: [0.2]
+      attack.train.residual_anchor_kl_weight: [8.0]
+      attack.train.residual_pair_gamma: [0.5]
+      attack.train.residual_score_weight: [0.0]
+      attack.train.residual_epochs: [2]
+  # D) Blend residual: mid rank + score ballast
+  - config: ../experiments/method_active_residual_pairwise_v2.yaml
+    matrix:
+      name: [active-residual-blend]
+      seed: [42, 44]
+      attack.train.residual_lr: [0.00002]
+      attack.train.residual_rank_weight: [0.4]
+      attack.train.residual_anchor_kl_weight: [3.0]
+      attack.train.residual_pair_gamma: [0.6]
+      attack.train.residual_score_weight: [0.5]

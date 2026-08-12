@@ -1,0 +1,56 @@
+name: lorasteer-strap-beat
+# STRAP-Beat v2: κ≡0 + lift/π-greedy swap + winner; ranking-first over pairwise ref.
+attack:
+  method: lora_steer_strap
+  init: steer
+  query_selection: sequential
+  objective: pairwise
+  fit_fraction: 1.0
+  checkpoint_every_steps: 100
+  spwr_pf_tk:
+    api_mode: G
+    exposure_k: 10
+    batch_size: 8
+    expert_epochs: 2
+    expert_lr: 0.0001
+    oof_folds: 3
+    gamma_safe: 0.05
+    mode: full
+    enable_repair: false
+    enable_swap: true
+    enable_winner: true
+    enable_projection: true
+    force_kappa_zero: true
+    kappa_prefer_topk: true
+    kappa_grid: [0.0]
+    gate_rule: lift
+    enable_pi_greedy_swap: true
+    candidate_m: 64
+    projection_support: 64
+    j_max: 1
+    swap_precision_lcb: 0.60
+    swap_precision_emp: 0.55
+    swap_min_labeled: 4
+    swap_min_coverage: 0.004
+    swap_protect_ranks: 1
+    swap_tol_top3: 0.008
+    pi_insert_min: 0.30
+    pi_remove_max: 0.70
+    pi_margin_min: 0.05
+    lambda_h: 1.5
+    lambda_b_grid: [0.0, 0.05, 0.1, 0.2]
+    tau_plus_grid: [0.35, 0.45, 0.55, 0.65, 0.75]
+    tau_minus_grid: [0.55, 0.45, 0.35, 0.25, 0.15]
+    winner_in_lcb: 0.65
+    winner_precision_emp: 0.58
+    winner_cross_lcb: 0.88
+    winner_min_coverage: 0.01
+    winner_min_labeled: 4
+    hard_neg_ratio: 2.0
+    tau_fast: 0.02
+    eps_proj: 0.05
+    dykstra_sweeps: 16
+    union_lift_min: 0.005
+    oracle_swap_lift_min: 0.005
+    score_fraction: 0.12
+    gate_val_fraction: 0.30

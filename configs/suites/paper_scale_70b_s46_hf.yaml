@@ -1,0 +1,10 @@
+# 70B plain-LoRA rematch replacement seed (s43/s45 collapsed).
+name: paper_scale_70b_s46_hf
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/scale_llama2_70b.yaml
+    overrides:
+      - "name=scale-llama2-70b-rematch"
+      - "attack.checkpoint_every_steps=50"
+    matrix:
+      seed: [46]

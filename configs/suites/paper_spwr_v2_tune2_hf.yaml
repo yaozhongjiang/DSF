@@ -1,0 +1,194 @@
+# SPWR-v2 round-2 hyperparameter search.
+# Round-1 signal: M=16 and higher lambda_w slightly help Top-10; still behind pairwise.
+# Strategy: seed-42 screen of diverse configs + 3-seed confirmation of promising combos.
+name: paper_spwr_v2_tune2_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  attack:
+    probe_budget: 400
+    fit_fraction: 0.9
+    total_budget: 2000
+    checkpoint_every_steps: 50
+    method: lora_steer_spwr_v2
+    init: steer
+    query_selection: sequential
+    objective: fvccd
+experiments:
+  # --- 3-seed confirmation around round-1 winners ---
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-m16-lw02-eps005
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.epsilon_kl=0.005
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-m16-lw02-eps02
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.epsilon_kl=0.02
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-m16-lw03-lc01-lm02
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.3
+      - attack.spwr_v2.lambda_c=0.1
+      - attack.spwr_v2.lambda_m=0.2
+      - attack.spwr_v2.epsilon_kl=0.01
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-m16-lw02-lr5e5
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.lr=5.0e-5
+    matrix: {seed: [42, 43, 44]}
+
+  # --- seed-42 screen: loss weights ---
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-lc02
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.lambda_c=0.2
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-lm03
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.lambda_m=0.3
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-win-heavy
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.4
+      - attack.spwr_v2.lambda_c=0.05
+      - attack.spwr_v2.lambda_m=0.05
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-cens-heavy
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.1
+      - attack.spwr_v2.lambda_c=0.3
+      - attack.spwr_v2.lambda_m=0.1
+
+  # --- seed-42 screen: temperatures / negatives ---
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-tauw015
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.tau_w=0.15
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-tauw05
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.tau_w=0.5
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-m8-s12
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=8
+      - attack.spwr_v2.hard_negatives_s=12
+      - attack.spwr_v2.lambda_w=0.2
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-m24-s4
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=24
+      - attack.spwr_v2.hard_negatives_s=4
+      - attack.spwr_v2.lambda_w=0.2
+
+  # --- seed-42 screen: trust / schedule / lr ---
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-eps003
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.epsilon_kl=0.03
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-eps001-tight
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.epsilon_kl=0.001
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-stage-b-heavy
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.stage_a_fraction=0.40
+      - attack.spwr_v2.stage_b_fraction=0.50
+      - attack.spwr_v2.repair_batch_fraction=0.40
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-ep3-lr2e4
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.epochs=3
+      - attack.spwr_v2.lr=0.0002
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-omega005
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.omega_0=0.05
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-ttr1
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.trust_temperature=1.0
+
+  # --- seed-42 ablations / extremes ---
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-no-cens
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.lambda_c=0.0
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-no-margin
+      - seed=42
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+      - attack.spwr_v2.lambda_m=0.0
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-fit75
+      - seed=42
+      - attack.fit_fraction=0.75
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2
+  - config: ../experiments/method_lorasteer_spwr_v2.yaml
+    overrides:
+      - name=spwrv2-t2-s42-probe100
+      - seed=42
+      - attack.probe_budget=100
+      - attack.fit_fraction=0.79
+      - attack.spwr_v2.candidate_union_m=16
+      - attack.spwr_v2.lambda_w=0.2

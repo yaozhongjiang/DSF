@@ -1,0 +1,18 @@
+name: lorasteer-spwr-pf-safe
+attack:
+  method: lora_steer_spwr_pf
+  init: steer
+  query_selection: sequential
+  objective: pairwise
+  fit_fraction: 1.0
+  checkpoint_every_steps: 100
+  spwr_pf:
+    api_mode: G
+    exposure_k: 10
+    batch_size: 8
+    expert_epochs: 1
+    expert_lr: 0.0001
+    oof_folds: 3
+    gamma_safe: 0.05
+    enable_repair: false
+    mode: safe_only

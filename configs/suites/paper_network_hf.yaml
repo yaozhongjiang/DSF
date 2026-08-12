@@ -1,0 +1,12 @@
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  network: {enabled: true, seed: 2026}
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+      network.latency_ms: [0, 20, 100]
+      network.jitter_ms: [0, 5, 20]
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["network.latency_ms=100", "network.jitter_ms=20", "network.timeout_probability=0.01", "network.retries=1"]
+    matrix: {seed: [42, 43, 44]}

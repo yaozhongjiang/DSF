@@ -1,0 +1,14 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["defense.kind=none", "name=decode-base"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["defense.kind=temperature", "defense.static.temperature=0.7", "name=decode-temp"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["defense.kind=top_p", "defense.static.top_p=0.9", "name=decode-top-p"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer.yaml
+    overrides: ["defense.kind=temp_top_p", "defense.static.temperature=0.7", "defense.static.top_p=0.9", "name=decode-both"]
+    matrix: {seed: [42, 43, 44]}

@@ -1,0 +1,25 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    matrix: {seed: [42, 43, 44], defense.kind: [none]}
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    overrides: ["defense.kind=top1"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    overrides: ["defense.kind=truncate", "defense.static.top_k=5"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    overrides: ["defense.kind=round"]
+    matrix:
+      seed: [42, 43, 44]
+      defense.static.decimals: [1, 2, 3]
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    overrides: ["defense.kind=noise"]
+    matrix:
+      seed: [42, 43, 44]
+      defense.static.noise_bound: [0.01, 0.03, 0.05, 0.1]
+  - config: ../experiments/method_lorasteer_spwr.yaml
+    overrides: ["defense.kind=rate_limit"]
+    matrix:
+      seed: [42, 43, 44]
+      defense.static.rate_limit: [500, 1000, 1500, 2000]

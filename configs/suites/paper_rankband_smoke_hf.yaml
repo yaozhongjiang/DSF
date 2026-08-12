@@ -1,0 +1,68 @@
+# Mechanism smoke: Rank-Band isolation vs Active / phase67 (seeds 42+44).
+name: paper_rankband_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  # phase67 reference (known small win)
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-phase67]
+      seed: [42, 44]
+      attack.train.isolate_schedule: [phase]
+      attack.train.isolate_phase_split: [0.67]
+      attack.train.isolate_late_teacher_kl_weight: [2.0]
+      attack.train.isolate_late_pair_gamma: [0.6]
+  # A) Tail-only teacher pairwise + head locks
+  - config: ../experiments/method_active_rankband.yaml
+    matrix:
+      name: [active-rankband]
+      seed: [42, 44]
+      attack.train.pair_cross_band: [false]
+      attack.train.winner_nll_weight: [0.5]
+      attack.train.teacher_kl_weight: [4.0]
+  # B) + cross-band (frozen head ≻ tail)
+  - config: ../experiments/method_active_rankband.yaml
+    matrix:
+      name: [active-rankband-x]
+      seed: [42, 44]
+      attack.train.pair_cross_band: [true]
+      attack.train.winner_nll_weight: [0.5]
+      attack.train.teacher_kl_weight: [4.0]
+  # C) Stronger head lock, milder tail
+  - config: ../experiments/method_active_rankband.yaml
+    matrix:
+      name: [active-rankband-head]
+      seed: [42, 44]
+      attack.train.pair_cross_band: [true]
+      attack.train.winner_nll_weight: [1.0]
+      attack.train.teacher_kl_weight: [8.0]
+      attack.train.rank_weight: [0.7]
+      attack.train.pair_gamma: [0.6]
+  # D) head_k=5 band (protect Top-5), cross-band for T10
+  - config: ../experiments/method_active_rankband.yaml
+    matrix:
+      name: [active-rankband-h5]
+      seed: [42, 44]
+      attack.train.pair_head_k: [5]
+      attack.train.pair_cross_band: [true]
+      attack.train.teacher_kl_topk: [5]
+      attack.train.teacher_kl_weight: [4.0]
+      attack.train.winner_nll_weight: [0.75]

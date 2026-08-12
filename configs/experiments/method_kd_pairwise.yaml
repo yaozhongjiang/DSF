@@ -1,0 +1,10 @@
+name: kd-pairwise
+attack:
+  method: kd_pairwise
+  probe_budget: 0
+  init: random
+  query_selection: sequential
+  objective: pairwise
+  train:
+    rank_weight: 1.0
+    score_weight: 1.0

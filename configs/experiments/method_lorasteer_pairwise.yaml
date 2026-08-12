@@ -1,0 +1,6 @@
+name: lorasteer-pairwise
+attack:
+  method: lora_steer_pairwise
+  init: steer
+  query_selection: sequential
+  objective: pairwise

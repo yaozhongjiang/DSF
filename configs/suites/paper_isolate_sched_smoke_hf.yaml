@@ -1,0 +1,64 @@
+# tm↔kl convex / phased schedule vs Active KD+pairwise (seeds 42+44).
+name: paper_isolate_sched_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  # Phase: first half KL/T1, second half TM/T10 (hard switch)
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-phase]
+      seed: [42, 44]
+      attack.train.isolate_schedule: [phase]
+      attack.train.isolate_phase_split: [0.5]
+      attack.train.isolate_late_teacher_kl_weight: [1.0]
+  # Phase with longer KL lock (2/3), soft TM finish + small KL residual
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-phase67]
+      seed: [42, 44]
+      attack.train.isolate_schedule: [phase]
+      attack.train.isolate_phase_split: [0.67]
+      attack.train.isolate_late_teacher_kl_weight: [2.0]
+      attack.train.isolate_late_pair_gamma: [0.6]
+  # Linear: smoothly KL→TM over 3 epochs
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-linear]
+      seed: [42, 44]
+      attack.train.isolate_schedule: [linear]
+      attack.train.isolate_late_teacher_kl_weight: [1.0]
+  # Convex α=0.4 toward TM (more KL than TM)
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-convex04]
+      seed: [42, 44]
+      attack.train.isolate_schedule: [convex]
+      attack.train.isolate_convex_alpha: [0.4]
+      attack.train.isolate_late_teacher_kl_weight: [0.0]
+  # Convex α=0.6 toward TM
+  - config: ../experiments/method_active_isolate_sched.yaml
+    matrix:
+      name: [active-sched-convex06]
+      seed: [42, 44]
+      attack.train.isolate_schedule: [convex]
+      attack.train.isolate_convex_alpha: [0.6]
+      attack.train.isolate_late_teacher_kl_weight: [0.0]
+      attack.train.isolate_early_teacher_kl_weight: [6.0]

@@ -1,0 +1,8 @@
+name: cross-l2-qwen2
+model:
+  proxy:
+    model_name_or_path: Qwen/Qwen2-7B
+    dtype: bfloat16
+    trust_remote_code: true
+attack:
+  method: lora_steer

@@ -1,0 +1,76 @@
+# Rematch re-runs for suites not covered by the anomaly budget/exposure/init pass.
+# Protocol: plain LoRA for rank/probe/cross; real table keeps plain vs refined (SPWR).
+# Exposure cells are omitted (already rematched under outputs_hf_anomaly*).
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  # --- Rank sensitivity (plain LoRA) ---
+  - config: ../experiments/method_lorasteer.yaml
+    overrides:
+      - "name=rank-rematch"
+      - "attack.checkpoint_every_steps=200"
+    matrix:
+      seed: [42, 43, 44]
+      model.proxy.rank: [2, 4, 8, 16]
+
+  # --- Probe allocation at B=2000 (plain LoRA) ---
+  - config: ../experiments/method_lorasteer.yaml
+    overrides:
+      - "name=probe-rematch"
+      - "attack.checkpoint_every_steps=200"
+    matrix:
+      seed: [42, 43, 44]
+      attack.probe_budget: [0, 100, 200, 400, 800, 1000]
+
+  # --- Cross-base / same-family (plain LoRA) ---
+  - config: ../experiments/method_lorasteer.yaml
+    overrides:
+      - "name=cross-l2-l2-rematch"
+      - "attack.checkpoint_every_steps=200"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/cross_l2_mistral.yaml
+    overrides:
+      - "name=cross-l2-mistral-rematch"
+      - "attack.checkpoint_every_steps=200"
+      - "attack.method=lora_steer"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/cross_l2_qwen2.yaml
+    overrides:
+      - "name=cross-l2-qwen2-rematch"
+      - "attack.checkpoint_every_steps=200"
+      - "attack.method=lora_steer"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/same_mistral.yaml
+    overrides:
+      - "name=same-mistral-rematch"
+      - "attack.checkpoint_every_steps=200"
+      - "attack.method=lora_steer"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/same_qwen2.yaml
+    overrides:
+      - "name=same-qwen2-rematch"
+      - "attack.checkpoint_every_steps=200"
+      - "attack.method=lora_steer"
+    matrix: {seed: [42, 43, 44]}
+
+  # --- Real adapters: plain LoRA + refined (SPWR) + safety benign-only ---
+  - config: ../experiments/real_sst2_lora.yaml
+    overrides: ["name=real-sst2-lora-rematch", "attack.checkpoint_every_steps=200"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_alpaca_lora.yaml
+    overrides: ["name=real-alpaca-lora-rematch", "attack.checkpoint_every_steps=200"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_safety_lora.yaml
+    overrides: ["name=real-safety-lora-rematch", "attack.checkpoint_every_steps=200"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_sst2_spwr.yaml
+    overrides: ["name=real-sst2-spwr-rematch", "attack.checkpoint_every_steps=200"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_alpaca_spwr.yaml
+    overrides: ["name=real-alpaca-spwr-rematch", "attack.checkpoint_every_steps=200"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_safety_spwr.yaml
+    overrides: ["name=real-safety-spwr-rematch", "attack.checkpoint_every_steps=200"]
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_safety_lora_benign.yaml
+    overrides: ["name=real-safety-lora-benign-rematch", "attack.checkpoint_every_steps=200"]
+    matrix: {seed: [42, 43, 44]}

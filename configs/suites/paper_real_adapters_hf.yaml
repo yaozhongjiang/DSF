@@ -1,0 +1,8 @@
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/real_sst2_spwr.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_alpaca_spwr.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/real_safety_spwr.yaml
+    matrix: {seed: [42, 43, 44]}

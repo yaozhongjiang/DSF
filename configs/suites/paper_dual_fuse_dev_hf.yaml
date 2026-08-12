@@ -1,0 +1,35 @@
+# 3-seed confirmation: dual-fuse ρ=0.75 / 0.80 vs Active KD+pairwise.
+name: paper_dual_fuse_dev_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho75]
+      seed: [42, 43, 44]
+      attack.dual_fuse.rho: [0.75]
+      attack.dual_fuse.fuse_mode: [fixed]
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho80]
+      seed: [42, 43, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]

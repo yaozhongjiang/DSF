@@ -1,0 +1,6 @@
+name: lorasteer
+attack:
+  method: lora_steer
+  init: steer
+  query_selection: sequential
+  objective: fvccd

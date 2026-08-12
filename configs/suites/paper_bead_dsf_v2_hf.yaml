@@ -1,0 +1,93 @@
+# BEAD v2 vs DSF-ActMid: stronger detection + harder CBVE (dev, probe 0).
+# Baseline: no defense / legacy BEAD / new defaults / aggressive floors.
+name: paper_bead_dsf_v2_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+  defense:
+    kind: none
+experiments:
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [dsf-actmid-nodef]
+      seed: [42, 43, 44]
+      defense.kind: [none]
+  # Legacy BEAD (previous paper defaults) — reference.
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "defense.kind=bead"
+      - "defense.bead.enabled=true"
+      - "defense.bead.use_tacm=true"
+      - "defense.bead.use_cbve=true"
+      - "defense.bead.use_aadr=true"
+      - "defense.bead.weights=[1.0, 1.0, 1.2, 0.4, 0.8, 1.0]"
+      - "defense.bead.bias=-2.2"
+      - "defense.bead.ema_rho=0.25"
+      - "defense.bead.enter_hardened=0.4"
+      - "defense.bead.enter_low=0.7"
+      - "defense.bead.exit_hardened=0.25"
+      - "defense.bead.exit_low=0.55"
+      - "defense.bead.cooldown_requests=4"
+      - "defense.bead.force_hardened_after=0"
+      - "defense.bead.force_low_after=0"
+      - "defense.bead.rate_limit_after_low=200"
+      - "defense.bead.hardened={top_k: 10, temperature: 1.15, quantization: 0.05, noise_bound: 0.04, near_tie_margin: 0.25, preserve_winner_margin: 0.30}"
+      - "defense.bead.low={top_k: 1}"
+      - "defense.bead.feature={history_size: 128, burst_window_seconds: 60, burst_reference_calls: 20, score_reference_calls: 1, repeat_similarity: 0.92, boundary_margin: 0.25}"
+    matrix:
+      name: [dsf-actmid-bead-legacy]
+      seed: [42, 43, 44]
+  # New code defaults (empty bead dict → BEADConfig defaults).
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "defense.kind=bead"
+      - "defense.bead={}"
+    matrix:
+      name: [dsf-actmid-bead-v2]
+      seed: [42, 43, 44]
+  # Aggressive: earlier floors + stronger hardened.
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "defense.kind=bead"
+      - "defense.bead.bias=-0.4"
+      - "defense.bead.ema_rho=0.5"
+      - "defense.bead.enter_hardened=0.2"
+      - "defense.bead.enter_low=0.4"
+      - "defense.bead.force_hardened_after=24"
+      - "defense.bead.force_low_after=64"
+      - "defense.bead.rate_limit_after_low=32"
+      - "defense.bead.weights=[0.4, 0.4, 0.8, 1.8, 2.0, 0.6]"
+      - "defense.bead.hardened={top_k: 3, temperature: 1.6, quantization: 0.15, noise_bound: 0.12, near_tie_margin: 0.4, preserve_winner_margin: 99.0}"
+      - "defense.bead.feature={burst_reference_calls: 12, score_reference_calls: 16}"
+    matrix:
+      name: [dsf-actmid-bead-aggro]
+      seed: [42, 43, 44]
+  # Always-hardened CBVE after tiny warmup (no LOW rate-limit).
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "defense.kind=bead"
+      - "defense.bead.bias=0.5"
+      - "defense.bead.enter_hardened=0.05"
+      - "defense.bead.enter_low=0.99"
+      - "defense.bead.force_hardened_after=8"
+      - "defense.bead.force_low_after=0"
+      - "defense.bead.hardened={top_k: 5, temperature: 1.5, quantization: 0.12, noise_bound: 0.1, near_tie_margin: 0.4, preserve_winner_margin: 99.0}"
+      - "defense.bead.weights=[0.3, 0.3, 0.5, 2.0, 2.0, 0.5]"
+      - "defense.bead.feature={burst_reference_calls: 8, score_reference_calls: 8}"
+    matrix:
+      name: [dsf-actmid-bead-hardonly]
+      seed: [42, 43, 44]

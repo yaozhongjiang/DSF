@@ -1,0 +1,81 @@
+# Mid-band triple fusion vs Active / dual-rho80 (seeds 42+44).
+name: paper_dual_mid_smoke_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      seed: [42, 44]
+  # Locked dual baseline (no mid)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-dual-rho80]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [0]
+  # A) Top-5 KL mid, w_mid=0.20 (steal lightly from head/tail)
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-m20]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.20]
+      attack.dual_fuse.mid_teacher_kl_weight: [4.0]
+      attack.dual_fuse.mid_teacher_kl_topk: [5]
+      attack.dual_fuse.mid_pair_adjacent_only: [true]
+  # B) w_mid=0.25
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-m25]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.25]
+      attack.dual_fuse.mid_teacher_kl_weight: [4.0]
+      attack.dual_fuse.mid_teacher_kl_topk: [5]
+      attack.dual_fuse.mid_pair_adjacent_only: [true]
+  # C) w_mid=0.30
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-m30]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.30]
+      attack.dual_fuse.mid_teacher_kl_weight: [4.0]
+      attack.dual_fuse.mid_teacher_kl_topk: [5]
+      attack.dual_fuse.mid_pair_adjacent_only: [true]
+  # D) Mid = Active-style (FVCCD+fixed pairwise, no KL) — strong T3/T5 scaffold
+  - config: ../experiments/method_active_dual_fuse.yaml
+    matrix:
+      name: [active-triple-actmid]
+      seed: [42, 44]
+      attack.dual_fuse.rho: [0.8]
+      attack.dual_fuse.fuse_mode: [fixed]
+      attack.dual_fuse.mid_epochs: [3]
+      attack.dual_fuse.w_mid: [0.25]
+      attack.dual_fuse.mid_teacher_kl_weight: [0.0]
+      attack.dual_fuse.mid_rank_weight: [1.0]
+      attack.dual_fuse.mid_score_weight: [1.0]
+      attack.dual_fuse.mid_pair_margin_mode: [fixed]
+      attack.dual_fuse.mid_pair_adjacent_only: [false]

@@ -1,0 +1,32 @@
+name: real-policy-lora
+keep_proxy_adapter: false
+model:
+  victim:
+    adapter_path: artifacts/victims/policy
+    trainable: false
+    randomize_adapter: false
+    max_length: 256
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 256
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/policy/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/policy/token_eval_prompts.json
+attack:
+  method: lora_steer
+  total_budget: 2000
+  probe_budget: 200
+  train:
+    batch_size: 1
+  probe_batch_size: 1
+evaluation:
+  batch_size: 4
+  top_k: 10
+task_evaluation:
+  enabled: true
+  kind: private_policy
+  records: artifacts/tasks/policy/task_eval.json
+  batch_size: 2
+  max_new_tokens: 4

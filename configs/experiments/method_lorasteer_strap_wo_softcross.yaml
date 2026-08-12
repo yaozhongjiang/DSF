@@ -1,0 +1,50 @@
+name: lorasteer-strap-wo-softcross
+# WO scaffold + soft-threshold cross (σ(α(conf-τ))) to unlock inserts without hard noise.
+attack:
+  method: lora_steer_strap
+  init: steer
+  query_selection: sequential
+  objective: pairwise
+  fit_fraction: 1.0
+  checkpoint_every_steps: 100
+  spwr_pf_tk:
+    api_mode: G
+    exposure_k: 10
+    batch_size: 8
+    expert_epochs: 2
+    expert_lr: 0.0001
+    oof_folds: 3
+    gamma_safe: 0.05
+    mode: full
+    enable_repair: false
+    enable_swap: false
+    enable_winner: true
+    enable_projection: false
+    force_kappa_zero: true
+    kappa_grid: [0.0]
+    force_ref_name: midpair
+    ref_prefer_top1: true
+    preserve_ref_order: true
+    winner_allow_cross: true
+    winner_cross_soft: true
+    winner_cross_alpha: 10.0
+    winner_cross_soft_floor: 0.25
+    winner_select: lift_first
+    winner_tau_max: 0.70
+    winner_tau_min: 0.40
+    force_score_beta_one: true
+    gate_rule: lift_any
+    enable_pi_greedy_swap: false
+    candidate_m: 64
+    j_max: 0
+    swap_protect_ranks: 3
+    winner_in_lcb: 0.50
+    winner_precision_emp: 0.50
+    winner_cross_lcb: 0.70
+    winner_cross_margin: 0.10
+    winner_cross_pi_min: 0.45
+    winner_min_coverage: 0.005
+    winner_min_labeled: 3
+    hard_neg_ratio: 2.0
+    score_fraction: 0.12
+    gate_val_fraction: 0.30
