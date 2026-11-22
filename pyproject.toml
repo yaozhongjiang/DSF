@@ -9,7 +9,7 @@ description = "Reproducible artifact for LoRA-Steer, DSF, PrivateAssetBench, and
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
-authors = [{name = "Zhongjiang Yao"}]
+authors = [{name = "XXXX"}]
 dependencies = [
   "torch>=2.2,<3",
   "numpy>=1.26,<3",
