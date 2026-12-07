@@ -19,6 +19,11 @@ PY="${PYTHON:-python3}"
 log() { echo "=== $(date -u +%H:%M:%S) $*"; }
 
 log "environment"
+if ! "${PY}" -c "import numpy, scipy, pandas, yaml, tqdm, sklearn, matplotlib, pytest, torch" 2>/dev/null; then
+  log "installing missing Python packages (CPU; needs internet, see requirements-cpu.txt)"
+  "${PY}" -c "import torch" 2>/dev/null || "${PY}" -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+  "${PY}" -m pip install --quiet numpy scipy pandas pyyaml tqdm scikit-learn matplotlib pytest
+fi
 "${PY}" -c "import sys, numpy, sklearn, torch, pandas; print(sys.version.split()[0], 'torch', torch.__version__, 'sklearn', sklearn.__version__)" | tee "${RESULTS}/environment.txt"
 
 log "1/5 tests"

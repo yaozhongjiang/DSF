@@ -1,0 +1,11 @@
+# CPU-only dependencies for the Code Ocean Reproducible Run (reproduce_cpu.sh).
+# Install torch from the CPU index: pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+numpy
+scipy
+pandas
+pyyaml
+tqdm
+scikit-learn
+matplotlib
+pytest

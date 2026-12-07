@@ -94,6 +94,7 @@ The capsule runs `./run`, which calls `reproduce_cpu.sh` (if asked for a file to
 coverage-gap simulation, the structured-learner attackers on the CD, LOFO, and numeric
 splits, the wide decision asset with its natural-coverage splits, and the toy smoke suite.
 Outputs go to `/results`, together with the GPU-run summaries in `results/`.
-Environment: Python >= 3.10 with `torch` (CPU), `numpy`, `scipy`, `pandas`, `pyyaml`,
-`tqdm`, `scikit-learn`, `matplotlib`, and `pytest`. LLM victims and attacks need a CUDA GPU
+Environment: Python >= 3.10 with the packages in `requirements-cpu.txt` (`torch` CPU, `numpy`, `scipy`,
+`pandas`, `pyyaml`, `tqdm`, `scikit-learn`, `matplotlib`, `pytest`); if any is missing, `reproduce_cpu.sh`
+installs it with pip, which needs internet access during the run. LLM victims and attacks need a CUDA GPU
 and Hugging Face weights; see `REPRODUCE.md`.
