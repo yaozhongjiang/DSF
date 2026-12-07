@@ -12,3 +12,4 @@ artifacts/victims/
 *.pt
 *.safetensors
 .env
+results_run/

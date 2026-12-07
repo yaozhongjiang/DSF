@@ -87,3 +87,13 @@ Omits `artifacts/`, `outputs*/`, site ops under `scripts/create/`, and `paper/ge
 Hosted PoC is off by default. Enable only for author-owned endpoints with `LORASTEER_AUTHORIZED_ENDPOINT=1` and the config acknowledge flag.
 
 See also: [ARTIFACT.md](ARTIFACT.md), [RUN_MATRIX.md](RUN_MATRIX.md), [QUICKSTART_CN.md](QUICKSTART_CN.md).
+
+## Code Ocean (Reproducible Run)
+
+The capsule runs `./run` (CPU only, under a minute): unit and regression tests, the
+coverage-gap simulation, the structured-learner attackers on the CD, LOFO, and numeric
+splits, the wide decision asset with its natural-coverage splits, and the toy smoke suite.
+Outputs go to `/results`, together with the GPU-run summaries in `results/`.
+Environment: Python >= 3.10 with `torch` (CPU), `numpy`, `scipy`, `pandas`, `pyyaml`,
+`tqdm`, `scikit-learn`, `matplotlib`, and `pytest`. LLM victims and attacks need a CUDA GPU
+and Hugging Face weights; see `REPRODUCE.md`.
