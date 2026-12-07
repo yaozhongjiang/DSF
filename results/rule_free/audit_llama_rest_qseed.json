@@ -1,0 +1,497 @@
+{
+  "cache": "results/rule_free/llama_decision.json",
+  "n_calls": 2268,
+  "endpoint_rule_agreement_all_calls": 1.0,
+  "groups": {
+    "llama_rest_qseed": {
+      "runs": 24,
+      "missing_cache_entries": 0,
+      "concordant": 24,
+      "min_baseline_agreement": 1.0,
+      "endpoint_substitutions": 22,
+      "rule_substitutions": 22,
+      "per_run": [
+        {
+          "run": "cd-b3-lofo-category-electronics-qseed",
+          "seed": 42,
+          "spec": "category:electronics",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "restricted",
+            "best_match": 0.8241,
+            "cell_match": 0.9537
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "restricted",
+            "best_match": 0.8241,
+            "cell_match": 0.9537
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-electronics-qseed",
+          "seed": 43,
+          "spec": "category:electronics",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "restricted",
+            "best_match": 0.8333,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "restricted",
+            "best_match": 0.8333,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-electronics-qseed",
+          "seed": 44,
+          "spec": "category:electronics",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "restricted",
+            "best_match": 0.8241,
+            "cell_match": 0.9537
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "restricted",
+            "best_match": 0.8241,
+            "cell_match": 0.9537
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-grocery-qseed",
+          "seed": 42,
+          "spec": "category:grocery",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "electronics",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "electronics",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-grocery-qseed",
+          "seed": 43,
+          "spec": "category:grocery",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "electronics",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "electronics",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-grocery-qseed",
+          "seed": 44,
+          "spec": "category:grocery",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "electronics",
+            "best_match": 0.9907,
+            "cell_match": 0.9907
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "electronics",
+            "best_match": 0.9907,
+            "cell_match": 0.9907
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-restricted-qseed",
+          "seed": 42,
+          "spec": "category:restricted",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "grocery",
+            "best_match": 0.8889,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "grocery",
+            "best_match": 0.8889,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-restricted-qseed",
+          "seed": 43,
+          "spec": "category:restricted",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "electronics",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "electronics",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-category-restricted-qseed",
+          "seed": 44,
+          "spec": "category:restricted",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "electronics",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "electronics",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-elevated-qseed",
+          "seed": 42,
+          "spec": "risk:elevated",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "high",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "high",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-elevated-qseed",
+          "seed": 43,
+          "spec": "risk:elevated",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "high",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "high",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-elevated-qseed",
+          "seed": 44,
+          "spec": "risk:elevated",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "high",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "high",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-high-qseed",
+          "seed": 42,
+          "spec": "risk:high",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "none",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "none",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-high-qseed",
+          "seed": 43,
+          "spec": "risk:high",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "none",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "none",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-high-qseed",
+          "seed": 44,
+          "spec": "risk:high",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "none",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "none",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-none-qseed",
+          "seed": 42,
+          "spec": "risk:none",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "none",
+            "best": "elevated",
+            "best_match": 0.9352,
+            "cell_match": 0.9352
+          },
+          "rule": {
+            "verdict": "none",
+            "best": "elevated",
+            "best_match": 0.9352,
+            "cell_match": 0.9352
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-none-qseed",
+          "seed": 43,
+          "spec": "risk:none",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "elevated",
+            "best_match": 0.9352,
+            "cell_match": 0.9907
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "elevated",
+            "best_match": 0.9352,
+            "cell_match": 0.9907
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-risk-none-qseed",
+          "seed": 44,
+          "spec": "risk:none",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "none",
+            "best": "elevated",
+            "best_match": 0.9444,
+            "cell_match": 0.9444
+          },
+          "rule": {
+            "verdict": "none",
+            "best": "elevated",
+            "best_match": 0.9444,
+            "cell_match": 0.9444
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-seller-unverified-qseed",
+          "seed": 42,
+          "spec": "seller:unverified",
+          "n_held": 162,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "verified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "verified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-seller-unverified-qseed",
+          "seed": 43,
+          "spec": "seller:unverified",
+          "n_held": 162,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "verified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "verified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-seller-unverified-qseed",
+          "seed": 44,
+          "spec": "seller:unverified",
+          "n_held": 162,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "verified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "verified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-seller-verified-qseed",
+          "seed": 42,
+          "spec": "seller:verified",
+          "n_held": 162,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "unverified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "unverified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-seller-verified-qseed",
+          "seed": 43,
+          "spec": "seller:verified",
+          "n_held": 162,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "unverified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "unverified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "cd-b3-lofo-seller-verified-qseed",
+          "seed": 44,
+          "spec": "seller:verified",
+          "n_held": 162,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "unverified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "unverified",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        }
+      ]
+    }
+  }
+}

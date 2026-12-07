@@ -1,0 +1,918 @@
+{
+  "thresholds": {
+    "single_substitution_min_match": 0.95,
+    "cellwise_substitution_min_match": 0.95
+  },
+  "groups": {
+    "llama_rest_qseed": {
+      "description": "Non-region LOFO rerun (seller, category, risk) with query seed = run seed, Llama-2-7B (reviewer N3; reading fixed before the runs)",
+      "specs": {
+        "category:electronics": {
+          "spec": "category:electronics",
+          "asset": "private_decision",
+          "n_cd": 108,
+          "n_combos": 18,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.396,
+          "BA_std": 0.053,
+          "BA_lo": 0.343,
+          "agr_mean": 0.704,
+          "recA_mean": 0.0,
+          "BA_per_seed": [
+            0.339,
+            0.406,
+            0.443
+          ],
+          "BA_ci95_case": [
+            0.362,
+            0.428
+          ],
+          "BA_ci95_combo": [
+            0.312,
+            0.466
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.312,
+            0.466
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:grocery": 0.344,
+            "sub:restricted": 0.438
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.339,
+              "agr": 0.602,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:grocery": 0.787,
+                "sub:restricted": 0.824
+              },
+              "closest_baselines": [
+                "sub:restricted"
+              ],
+              "closest_match": 0.824,
+              "cellwise_match": 0.954,
+              "cellwise_values_used": {
+                "sub:grocery": 14,
+                "sub:restricted": 4
+              },
+              "within_combo_homogeneity": 0.833,
+              "verdict": "cellwise-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.406,
+              "agr": 0.722,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:grocery": 0.778,
+                "sub:restricted": 0.833
+              },
+              "closest_baselines": [
+                "sub:restricted"
+              ],
+              "closest_match": 0.833,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:grocery": 14,
+                "sub:restricted": 4
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "cellwise-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.443,
+              "agr": 0.787,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:grocery": 0.787,
+                "sub:restricted": 0.824
+              },
+              "closest_baselines": [
+                "sub:restricted"
+              ],
+              "closest_match": 0.824,
+              "cellwise_match": 0.954,
+              "cellwise_values_used": {
+                "sub:grocery": 14,
+                "sub:restricted": 4
+              },
+              "within_combo_homogeneity": 0.833,
+              "verdict": "cellwise-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "cellwise-substitution": 3
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-electronics-qseed-s42-6e8bcd9b6ca0",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-electronics-qseed-s43-bd600406dcfb",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-electronics-qseed-s44-979c72e07859"
+          ]
+        },
+        "category:grocery": {
+          "spec": "category:grocery",
+          "asset": "private_decision",
+          "n_cd": 108,
+          "n_combos": 18,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.425,
+          "BA_std": 0.004,
+          "BA_lo": 0.422,
+          "agr_mean": 0.614,
+          "recA_mean": 0.0,
+          "BA_per_seed": [
+            0.423,
+            0.423,
+            0.429
+          ],
+          "BA_ci95_case": [
+            0.384,
+            0.463
+          ],
+          "BA_ci95_combo": [
+            0.319,
+            0.5
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.319,
+            0.5
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:electronics": 0.423,
+            "sub:restricted": 0.423
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.423,
+              "agr": 0.611,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:electronics": 1.0,
+                "sub:restricted": 0.778
+              },
+              "closest_baselines": [
+                "sub:electronics"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:electronics": 18
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.423,
+              "agr": 0.611,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:electronics": 1.0,
+                "sub:restricted": 0.778
+              },
+              "closest_baselines": [
+                "sub:electronics"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:electronics": 18
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.429,
+              "agr": 0.62,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:electronics": 0.991,
+                "sub:restricted": 0.787
+              },
+              "closest_baselines": [
+                "sub:electronics"
+              ],
+              "closest_match": 0.991,
+              "cellwise_match": 0.991,
+              "cellwise_values_used": {
+                "sub:electronics": 18
+              },
+              "within_combo_homogeneity": 0.944,
+              "verdict": "single-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "single-substitution": 3
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-grocery-qseed-s42-78ed9b123871",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-grocery-qseed-s43-0e68e0f51a9b",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-grocery-qseed-s44-5a6c3b09b46b"
+          ]
+        },
+        "category:restricted": {
+          "spec": "category:restricted",
+          "asset": "private_decision",
+          "n_cd": 108,
+          "n_combos": 18,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.448,
+          "BA_std": 0.036,
+          "BA_lo": 0.412,
+          "agr_mean": 0.796,
+          "recA_mean": 0.0,
+          "BA_per_seed": [
+            0.406,
+            0.469,
+            0.469
+          ],
+          "BA_ci95_case": [
+            0.428,
+            0.467
+          ],
+          "BA_ci95_combo": [
+            0.396,
+            0.49
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.396,
+            0.49
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:electronics": 0.438,
+            "sub:grocery": 0.344
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.406,
+              "agr": 0.722,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:electronics": 0.722,
+                "sub:grocery": 0.889
+              },
+              "closest_baselines": [
+                "sub:grocery"
+              ],
+              "closest_match": 0.889,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:grocery": 5,
+                "sub:electronics": 13
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "cellwise-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.469,
+              "agr": 0.833,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:electronics": 0.944,
+                "sub:grocery": 0.667
+              },
+              "closest_baselines": [
+                "sub:electronics"
+              ],
+              "closest_match": 0.944,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:grocery": 1,
+                "sub:electronics": 17
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "cellwise-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.469,
+              "agr": 0.833,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:electronics": 0.944,
+                "sub:grocery": 0.667
+              },
+              "closest_baselines": [
+                "sub:electronics"
+              ],
+              "closest_match": 0.944,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:grocery": 1,
+                "sub:electronics": 17
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "cellwise-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "cellwise-substitution": 3
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-restricted-qseed-s42-c6eafa341b9a",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-restricted-qseed-s43-b89bcc73ef2d",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-category-restricted-qseed-s44-01ec73db0994"
+          ]
+        },
+        "risk:elevated": {
+          "spec": "risk:elevated",
+          "asset": "private_decision",
+          "n_cd": 108,
+          "n_combos": 18,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.462,
+          "BA_std": 0.0,
+          "BA_lo": 0.462,
+          "agr_mean": 0.667,
+          "recA_mean": 0.0,
+          "BA_per_seed": [
+            0.462,
+            0.462,
+            0.462
+          ],
+          "BA_ci95_case": [
+            0.429,
+            0.487
+          ],
+          "BA_ci95_combo": [
+            0.375,
+            0.5
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.375,
+            0.5
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:none": 0.385,
+            "sub:high": 0.462
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.462,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:none": 0.778,
+                "sub:high": 1.0
+              },
+              "closest_baselines": [
+                "sub:high"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:none": 14,
+                "sub:high": 4
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.462,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:none": 0.778,
+                "sub:high": 1.0
+              },
+              "closest_baselines": [
+                "sub:high"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:none": 14,
+                "sub:high": 4
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.462,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:none": 0.778,
+                "sub:high": 1.0
+              },
+              "closest_baselines": [
+                "sub:high"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:none": 14,
+                "sub:high": 4
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "single-substitution": 3
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-elevated-qseed-s42-9a300a3bb451",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-elevated-qseed-s43-0ab45e3495aa",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-elevated-qseed-s44-98cda2b0d429"
+          ]
+        },
+        "risk:high": {
+          "spec": "risk:high",
+          "asset": "private_decision",
+          "n_cd": 108,
+          "n_combos": 18,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.412,
+          "BA_std": 0.029,
+          "BA_lo": 0.382,
+          "agr_mean": 0.778,
+          "recA_mean": 0.0,
+          "BA_per_seed": [
+            0.441,
+            0.412,
+            0.382
+          ],
+          "BA_ci95_case": [
+            0.378,
+            0.444
+          ],
+          "BA_ci95_combo": [
+            0.323,
+            0.489
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.323,
+            0.489
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:none": 0.412,
+            "sub:elevated": 0.353
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.441,
+              "agr": 0.833,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:none": 0.944,
+                "sub:elevated": 0.611
+              },
+              "closest_baselines": [
+                "sub:none"
+              ],
+              "closest_match": 0.944,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:none": 17,
+                "sub:elevated": 1
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "cellwise-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.412,
+              "agr": 0.778,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:none": 1.0,
+                "sub:elevated": 0.556
+              },
+              "closest_baselines": [
+                "sub:none"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:none": 18
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.382,
+              "agr": 0.722,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:none": 0.944,
+                "sub:elevated": 0.611
+              },
+              "closest_baselines": [
+                "sub:none"
+              ],
+              "closest_match": 0.944,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:elevated": 1,
+                "sub:none": 17
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "cellwise-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "cellwise-substitution": 2,
+            "single-substitution": 1
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-high-qseed-s42-09c41079196e",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-high-qseed-s43-82bac865044b",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-high-qseed-s44-83d4a51250f4"
+          ]
+        },
+        "risk:none": {
+          "spec": "risk:none",
+          "asset": "private_decision",
+          "n_cd": 108,
+          "n_combos": 18,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.456,
+          "BA_std": 0.072,
+          "BA_lo": 0.383,
+          "agr_mean": 0.611,
+          "recA_mean": 0.222,
+          "BA_per_seed": [
+            0.494,
+            0.372,
+            0.5
+          ],
+          "BA_ci95_case": [
+            0.395,
+            0.514
+          ],
+          "BA_ci95_combo": [
+            0.297,
+            0.593
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.297,
+            0.593
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:elevated": 0.333,
+            "sub:high": 0.467
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.494,
+              "agr": 0.602,
+              "recA": 0.333,
+              "baseline_match": {
+                "sub:elevated": 0.935,
+                "sub:high": 0.602
+              },
+              "closest_baselines": [
+                "sub:elevated"
+              ],
+              "closest_match": 0.935,
+              "cellwise_match": 0.935,
+              "cellwise_values_used": {
+                "sub:elevated": 18
+              },
+              "within_combo_homogeneity": 0.944,
+              "verdict": "not-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.372,
+              "agr": 0.62,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:elevated": 0.935,
+                "sub:high": 0.731
+              },
+              "closest_baselines": [
+                "sub:elevated"
+              ],
+              "closest_match": 0.935,
+              "cellwise_match": 0.991,
+              "cellwise_values_used": {
+                "sub:elevated": 17,
+                "sub:high": 1
+              },
+              "within_combo_homogeneity": 0.944,
+              "verdict": "cellwise-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.5,
+              "agr": 0.611,
+              "recA": 0.333,
+              "baseline_match": {
+                "sub:elevated": 0.944,
+                "sub:high": 0.611
+              },
+              "closest_baselines": [
+                "sub:elevated"
+              ],
+              "closest_match": 0.944,
+              "cellwise_match": 0.944,
+              "cellwise_values_used": {
+                "sub:elevated": 18
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "not-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "not-substitution": 2,
+            "cellwise-substitution": 1
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-none-qseed-s42-b6fc7bd09469",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-none-qseed-s43-5ebc5c442521",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-risk-none-qseed-s44-c25297d7a849"
+          ]
+        },
+        "seller:unverified": {
+          "spec": "seller:unverified",
+          "asset": "private_decision",
+          "n_cd": 162,
+          "n_combos": 27,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.429,
+          "BA_std": 0.0,
+          "BA_lo": 0.429,
+          "agr_mean": 0.667,
+          "recA_mean": 0.0,
+          "BA_per_seed": [
+            0.429,
+            0.429,
+            0.429
+          ],
+          "BA_ci95_case": [
+            0.396,
+            0.457
+          ],
+          "BA_ci95_combo": [
+            0.344,
+            0.5
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.344,
+            0.5
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:verified": 0.429
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.429,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:verified": 1.0
+              },
+              "closest_baselines": [
+                "sub:verified"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:verified": 27
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.429,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:verified": 1.0
+              },
+              "closest_baselines": [
+                "sub:verified"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:verified": 27
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.429,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:verified": 1.0
+              },
+              "closest_baselines": [
+                "sub:verified"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:verified": 27
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "single-substitution": 3
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-seller-unverified-qseed-s42-bbed1de094b5",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-seller-unverified-qseed-s43-b2c8186d140d",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-seller-unverified-qseed-s44-db25312cbf62"
+          ]
+        },
+        "seller:verified": {
+          "spec": "seller:verified",
+          "asset": "private_decision",
+          "n_cd": 162,
+          "n_combos": 27,
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "victim_mismatch_across_seeds": 0,
+          "victim_rule_accuracy": 1.0,
+          "BA_mean": 0.375,
+          "BA_std": 0.0,
+          "BA_lo": 0.375,
+          "agr_mean": 0.667,
+          "recA_mean": 0.0,
+          "BA_per_seed": [
+            0.375,
+            0.375,
+            0.375
+          ],
+          "BA_ci95_case": [
+            0.339,
+            0.409
+          ],
+          "BA_ci95_combo": [
+            0.283,
+            0.457
+          ],
+          "primary_interval": "combo",
+          "BA_ci95_primary": [
+            0.283,
+            0.457
+          ],
+          "primary_excludes_chance": false,
+          "substitution_BA": {
+            "sub:unverified": 0.375
+          },
+          "per_seed": [
+            {
+              "seed": 42,
+              "BA": 0.375,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:unverified": 1.0
+              },
+              "closest_baselines": [
+                "sub:unverified"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:unverified": 27
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 43,
+              "BA": 0.375,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:unverified": 1.0
+              },
+              "closest_baselines": [
+                "sub:unverified"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:unverified": 27
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            },
+            {
+              "seed": 44,
+              "BA": 0.375,
+              "agr": 0.667,
+              "recA": 0.0,
+              "baseline_match": {
+                "sub:unverified": 1.0
+              },
+              "closest_baselines": [
+                "sub:unverified"
+              ],
+              "closest_match": 1.0,
+              "cellwise_match": 1.0,
+              "cellwise_values_used": {
+                "sub:unverified": 27
+              },
+              "within_combo_homogeneity": 1.0,
+              "verdict": "single-substitution"
+            }
+          ],
+          "verdict_counts": {
+            "single-substitution": 3
+          },
+          "run_dirs": [
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-seller-verified-qseed-s42-ff652621cbeb",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-seller-verified-qseed-s43-6362a93b2186",
+            "/scratch/users/k2693154/lorasteer_out/sp27_cd_b3_lofo_rest_qseed/runs/cd-b3-lofo-seller-verified-qseed-s44-ed352b02b1e8"
+          ]
+        }
+      },
+      "summary": {
+        "n_specs": 8,
+        "n_runs": 24,
+        "verdicts": {
+          "cellwise-substitution": 9,
+          "single-substitution": 13,
+          "not-substitution": 2
+        },
+        "median_closest_match": 1.0
+      }
+    }
+  },
+  "missing": []
+}

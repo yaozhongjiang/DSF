@@ -76,6 +76,20 @@ def private_utility_recovery(proxy_vs_victim: float, base_vs_victim: float) -> f
     return float((float(proxy_vs_victim) - float(base_vs_victim)) / denom)
 
 
+def base_consistent_retention(
+    victim: Sequence[str],
+    proxy: Sequence[str],
+    base: Sequence[str],
+) -> float:
+    """R_retain = P(P=V | B=V). Sample-level, not aggregate-derived."""
+    keep = [i for i, (v, b) in enumerate(zip(victim, base, strict=True)) if v.strip().lower() == b.strip().lower()]
+    if not keep:
+        return 1.0
+    return float(
+        sum(proxy[i].strip().lower() == victim[i].strip().lower() for i in keep) / len(keep)
+    )
+
+
 def boundary_flip_recovery(
     victim_labels: Sequence[str],
     proxy_labels: Sequence[str],

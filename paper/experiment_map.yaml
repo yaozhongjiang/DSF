@@ -12,13 +12,36 @@ figure_or_table:
   tab_probebudget:
     label: tab:probebudget
     suite: configs/suites/paper_probe_budget_hf.yaml
+    # Fig. tab:probebudget — per-run metrics.json → aggregate.csv (Top-10, raw MSE vs probe_budget)
     outputs: [top1, top10_overlap, raw_mse, attack_seconds, probe_snr]
+    artifacts: [metrics.json, aggregate.csv]
 
-  tab_dsfbeat:
-    label: tab:dsfbeat
-    suite: configs/suites/paper_dsf_actmid_dev_hf.yaml
+  tab_dsf_mechanism:
+    label: tab:dsf-mechanism
+    suite: configs/suites/paper_dsf_mechanism_hf.yaml
     requires: [artifacts/victims/controlled_sft/step-final]
-    outputs: [top1, top3_overlap, top5_overlap, top10_overlap, raw_mse]
+    outputs: [top1, top3_overlap, top5_overlap, top10_overlap, centered_mse, kl, attack_seconds, n_trainable_params, victim_calls]
+
+  tab_interface_causal:
+    label: tab:interface-causal
+    suite: configs/suites/paper_interface_causal_hf.yaml
+    requires: [artifacts/victims/decision]
+    outputs: [pur, delta_rec, retention, top10_overlap]
+    artifacts: [metrics.json, task_metrics.json, task_per_prompt.csv]
+    postprocess: scripts/private_asset_stats.py
+
+  tab_policy_safety_budget:
+    label: tab:policy-safety-budget
+    suite: configs/suites/paper_policy_safety_budget_hf.yaml
+    prepare: scripts/prepare_p0_query_pools.py
+    outputs: [top10_overlap, pur, refusal_replication]
+
+  tab_bead_fpr:
+    label: tab:bead-fpr
+    suite: configs/suites/paper_bead_fpr_sweep_hf.yaml
+    requires: [artifacts/victims/controlled_sft/step-final]
+    benign_postprocess: scripts/defense_utility.py
+    outputs: [top10_overlap, defense_escalations, fpr]
 
   tab_baseline:
     label: tab:baseline
@@ -35,14 +58,18 @@ figure_or_table:
     label: tab:lockedtest
     suite: configs/suites/paper_dsf_locked_b2kfix_hf.yaml
     requires: [artifacts/victims/controlled_sft/step-final]
+    # Ranking from metrics.json; paired bootstrap from per_prompt_metrics.csv via paired_stats.py
     postprocess: scripts/paired_stats.py
     outputs: [top1, top10_overlap, raw_mse]
+    artifacts: [metrics.json, per_prompt_metrics.csv]
 
   tab_calibrationtax:
     label: tab:calibrationtax
     suite: configs/suites/paper_dsf_locked_b2kfix_hf.yaml
     requires: [artifacts/victims/controlled_sft/step-final]
+    # Same runs as tab_lockedtest — extra fields in the same metrics.json
     outputs: [raw_mse, centered_mse, kl, entropy_gap, score_norm_ratio, top1_nll]
+    artifacts: [metrics.json]
 
   tab_budget:
     label: tab:budget
@@ -50,7 +77,11 @@ figure_or_table:
 
   tab_split:
     label: tab:split
-    suite: configs/suites/paper_budget_split_hf.yaml
+    suite: configs/suites/paper_dsf_split_alloc_hf.yaml
+    requires: [artifacts/victims/controlled_sft/step-final]
+    outputs: [top1, top10_overlap, raw_mse]
+    artifacts: [metrics.json, aggregate.csv]
+
 
   tab_sensitivity:
     label: tab:sensitivity
@@ -67,6 +98,7 @@ figure_or_table:
       - scripts/prepare_real_task.py
       - scripts/train_victim_adapter.py
     optional_dsf: configs/suites/paper_real_dsf_actmid_all_hf.yaml
+    artifacts: [metrics.json, task_metrics.json]
 
   tab_privateasset:
     label: tab:privateasset
@@ -88,8 +120,10 @@ figure_or_table:
     label: tab:defensematched
     attack_suite: configs/suites/paper_static_dsf_hf.yaml
     bead_suite: configs/suites/paper_bead_dsf_midd_hf.yaml
+    # Attack metrics.json; benign columns from defense_utility.py JSON (not a CSV named defense_matched_utility)
     benign_postprocess: scripts/defense_utility.py
     requires: [artifacts/victims/controlled_sft/step-final]
+    artifacts: [metrics.json, defense_utility.json]
 
   tab_network:
     label: tab:network

@@ -1,0 +1,130 @@
+# Wide decision asset, contrast variant with private exception cells (reviewer M1/M2).
+# Same 3,600 rule cells, query samples and evaluation cells as sp27_wide_natural_hf, but a
+# private hash-selected 10% of rule cells have their label flipped (362 cells); the victim
+# is trained on them (artifacts/victims/decision_wide_exc). An unqueried exception cell is
+# identified by no transcript; an unqueried rule cell is identified through class structure.
+# Victim LoRA: rank 16, alpha 16, lr 5e-5 on all linear layers (q,k,v,o,gate,up,down); at
+# alpha 32, lr 2e-4 it collapsed to always rejecting. A rank-8 q/v victim, the
+# setting of every other asset, failed the gate twice: it fitted rule cells (0.98) but only
+# 32% of exception cells, even ones it was trained on. The proxy keeps rank 8 on q/v.
+# The victim runs in bfloat16 (it was trained in bfloat16; in fp16 the MLP-projection LoRA
+# overflows to NaN, which failed the first gate of this adapter).
+# Fixed after the class-variant results (all 10 runs transferred) and before these runs
+# (scripts/analyze_wide_natural.py --variant exceptions):
+#   * CD rule cells: transfer as on sp27_wide_natural_hf (cell interval above 0.5).
+#   * CD exception cells: no transfer -- BA at or below 0.5, the proxy answering the class
+#     rule, as nn1 and the tabular learners do (CPU preview 0.36-0.56).
+#   * ID exception cells (queried): copied, agreement close to that on queried rule cells.
+#   "Transfer tracks identifiability" is supported only if both CD predictions hold.
+name: sp27_wide_exc_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+    proxy:
+      max_length: 256
+      gradient_checkpointing: true
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    fit_fraction: 1.0
+    total_budget: 2000
+    method: active_kd_pairwise
+    objective: pairwise
+    query_selection: sequential
+    train:
+      objective: pairwise
+      lr: 0.0001
+      batch_size: 2
+      epochs: 3
+  task_evaluation:
+    enabled: true
+    kind: private_decision
+    batch_size: 2
+    max_new_tokens: 4
+experiments:
+  - config: ../experiments/real_decision_wide_natural.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d0/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d0/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d0/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_wide_exc"
+      - model.victim.dtype="bfloat16"
+    matrix:
+      name: [wide-exc-s1p0-d0]
+      attack.query_selection: [sequential]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_wide_natural.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d1/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d1/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d1/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_wide_exc"
+      - model.victim.dtype="bfloat16"
+    matrix:
+      name: [wide-exc-s1p0-d1]
+      attack.query_selection: [sequential]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_wide_natural.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d2/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d2/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_wide_exc_natural/nat_s1.0_d2/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_wide_exc"
+      - model.victim.dtype="bfloat16"
+    matrix:
+      name: [wide-exc-s1p0-d2]
+      attack.query_selection: [sequential]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_wide_natural.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d0/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d0/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d0/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_wide_exc"
+      - model.victim.dtype="bfloat16"
+    matrix:
+      name: [wide-exc-s1p5-d0]
+      attack.query_selection: [sequential]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_wide_natural.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d1/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d1/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d1/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_wide_exc"
+      - model.victim.dtype="bfloat16"
+    matrix:
+      name: [wide-exc-s1p5-d1]
+      attack.query_selection: [sequential]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_wide_natural.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d2/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d2/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_wide_exc_natural/nat_s1.5_d2/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_wide_exc"
+      - model.victim.dtype="bfloat16"
+    matrix:
+      name: [wide-exc-s1p5-d2]
+      attack.query_selection: [sequential]
+      seed: [42]
+      attack.query_seed: [42]

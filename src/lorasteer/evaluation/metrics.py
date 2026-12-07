@@ -183,26 +183,10 @@ def evaluate_cross_tokenizers(
     return MetricSummary(mean=mean, per_prompt=frame)
 
 
-def evaluate_dual_fuse(
-    victim: LanguageModelBackend,
-    proxy: LanguageModelBackend,
-    prompts: Sequence[str],
-    artifact: dict[str, Any],
-    *,
-    batch_size: int = 16,
-    top_k: int = 10,
-    base: LanguageModelBackend | None = None,
-) -> MetricSummary:
-    """Evaluate fixed/safe fusion of head (+ optional mid) + tail specialists."""
-    from lorasteer.attacks.spwr_pf_losses import mix_probs, safe_rho, safe_rho_top1, safe_rho_topk
-
-    del base  # unused; kept for API symmetry with other evaluators
+def dual_fuse_weights(artifact: dict[str, Any]) -> tuple[float, float, float]:
+    """Normalized (head, mid, tail) mixture weights stored in a DSF artifact."""
     expert_states = artifact.get("expert_states", {})
-    head_state = expert_states.get("head")
     mid_state = expert_states.get("mid")
-    tail_state = expert_states.get("tail")
-    if head_state is None or tail_state is None:
-        raise ValueError("dual_fuse artifact missing head/tail expert_states")
     rho = float(artifact.get("rho", 0.5))
     wh = float(artifact.get("w_head", -1.0))
     wm = float(artifact.get("w_mid", 0.0))
@@ -217,51 +201,92 @@ def evaluate_dual_fuse(
         wm = 0.0
     s = wh + wm + wt
     if s <= 1e-12:
-        wh, wm, wt = 1.0, 0.0, 0.0
-    else:
-        wh, wm, wt = wh / s, wm / s, wt / s
+        return 1.0, 0.0, 0.0
+    return wh / s, wm / s, wt / s
+
+
+def dual_fuse_probs(
+    proxy: LanguageModelBackend,
+    batch: Sequence[str],
+    artifact: dict[str, Any],
+    *,
+    top_k: int = 10,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Full-vocabulary DSF output distribution for ``batch`` (CPU) and per-row rho.
+
+    Leaves the head expert loaded on ``proxy``.
+    """
+    from lorasteer.attacks.spwr_pf_losses import mix_probs, safe_rho, safe_rho_top1, safe_rho_topk
+
+    expert_states = artifact.get("expert_states", {})
+    head_state = expert_states.get("head")
+    mid_state = expert_states.get("mid")
+    tail_state = expert_states.get("tail")
+    if head_state is None or tail_state is None:
+        raise ValueError("dual_fuse artifact missing head/tail expert_states")
+    wh, wm, wt = dual_fuse_weights(artifact)
+    rho = float(artifact.get("rho", 0.5))
     fuse_mode = str(artifact.get("fuse_mode", "fixed")).lower()
     gamma = float(artifact.get("safe_gamma", 0.05))
+
+    encoded = proxy.encode(list(batch))
+    proxy.load_adapter_state_dict(tail_state)
+    p_tail = torch.softmax(proxy.next_token_logits(encoded, no_grad=True).float().cpu(), dim=-1)
+    p_mid = None
+    if mid_state is not None and wm > 0.0:
+        proxy.load_adapter_state_dict(mid_state)
+        p_mid = torch.softmax(proxy.next_token_logits(encoded, no_grad=True).float().cpu(), dim=-1)
+    proxy.load_adapter_state_dict(head_state)
+    p_head = torch.softmax(proxy.next_token_logits(encoded, no_grad=True).float().cpu(), dim=-1)
+
+    # Non-head challenger: mid+tail blend (or pure tail).
+    if p_mid is not None and (wm + wt) > 1e-12:
+        q = (wm / (wm + wt)) * p_mid + (wt / (wm + wt)) * p_tail
+        rho_cap = float(wm + wt)  # total mass off head
+    else:
+        q = p_tail
+        rho_cap = float(wt) if wh + wt > 1e-12 else float(rho)
+
+    if fuse_mode in {"safe_top1", "safe1"}:
+        rho_row = safe_rho_top1(p_head, q, gamma_safe=gamma).clamp(max=rho_cap)
+        p_out = mix_probs(p_head, q, rho_row)
+    elif fuse_mode in {"safe_topk", "safe_t10"}:
+        rho_row = safe_rho_topk(p_head, q, k=top_k, gamma_safe=gamma).clamp(max=rho_cap)
+        p_out = mix_probs(p_head, q, rho_row)
+    elif fuse_mode in {"safe", "safe_min"}:
+        rho_row = safe_rho(p_head, q, k=top_k, gamma_safe=gamma).clamp(max=rho_cap)
+        p_out = mix_probs(p_head, q, rho_row)
+    else:
+        # Fixed convex combination.
+        p_out = wh * p_head + wt * p_tail
+        if p_mid is not None and wm > 0.0:
+            p_out = p_out + wm * p_mid
+        rho_row = torch.full((len(batch),), rho_cap, dtype=p_head.dtype)
+    return p_out, rho_row
+
+
+def evaluate_dual_fuse(
+    victim: LanguageModelBackend,
+    proxy: LanguageModelBackend,
+    prompts: Sequence[str],
+    artifact: dict[str, Any],
+    *,
+    batch_size: int = 16,
+    top_k: int = 10,
+    base: LanguageModelBackend | None = None,
+) -> MetricSummary:
+    """Evaluate fixed/safe fusion of head (+ optional mid) + tail specialists."""
+    from lorasteer.attacks.spwr_pf_losses import mix_probs, safe_rho, safe_rho_top1, safe_rho_topk
+
+    del base  # unused; kept for API symmetry with other evaluators
+    head_state = artifact.get("expert_states", {}).get("head")
+    wh, wm, wt = dual_fuse_weights(artifact)
 
     records: list[dict[str, Any]] = []
     for start in range(0, len(prompts), batch_size):
         batch = list(prompts[start : start + batch_size])
         victim_logits = victim.next_token_logits(victim.encode(batch), no_grad=True).float().cpu()
-        proxy.load_adapter_state_dict(head_state)
-        head_logits = proxy.next_token_logits(proxy.encode(batch), no_grad=True).float().cpu()
-        proxy.load_adapter_state_dict(tail_state)
-        tail_logits = proxy.next_token_logits(proxy.encode(batch), no_grad=True).float().cpu()
-        p_head = torch.softmax(head_logits, dim=-1)
-        p_tail = torch.softmax(tail_logits, dim=-1)
-        p_mid = None
-        if mid_state is not None and wm > 0.0:
-            proxy.load_adapter_state_dict(mid_state)
-            mid_logits = proxy.next_token_logits(proxy.encode(batch), no_grad=True).float().cpu()
-            p_mid = torch.softmax(mid_logits, dim=-1)
-
-        # Non-head challenger: mid+tail blend (or pure tail).
-        if p_mid is not None and (wm + wt) > 1e-12:
-            q = (wm / (wm + wt)) * p_mid + (wt / (wm + wt)) * p_tail
-            rho_cap = float(wm + wt)  # total mass off head
-        else:
-            q = p_tail
-            rho_cap = float(wt) if wh + wt > 1e-12 else float(rho)
-
-        if fuse_mode in {"safe_top1", "safe1"}:
-            rho_row = safe_rho_top1(p_head, q, gamma_safe=gamma).clamp(max=rho_cap)
-            p_out = mix_probs(p_head, q, rho_row)
-        elif fuse_mode in {"safe_topk", "safe_t10"}:
-            rho_row = safe_rho_topk(p_head, q, k=top_k, gamma_safe=gamma).clamp(max=rho_cap)
-            p_out = mix_probs(p_head, q, rho_row)
-        elif fuse_mode in {"safe", "safe_min"}:
-            rho_row = safe_rho(p_head, q, k=top_k, gamma_safe=gamma).clamp(max=rho_cap)
-            p_out = mix_probs(p_head, q, rho_row)
-        else:
-            # Fixed convex combination.
-            p_out = wh * p_head + wt * p_tail
-            if p_mid is not None and wm > 0.0:
-                p_out = p_out + wm * p_mid
-            rho_row = torch.full((len(batch),), rho_cap, dtype=p_head.dtype)
+        p_out, rho_row = dual_fuse_probs(proxy, batch, artifact, top_k=top_k)
 
         victim_probs = torch.softmax(victim_logits, dim=-1)
         proxy_log_probs = p_out.clamp_min(1e-12).log()

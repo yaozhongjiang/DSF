@@ -1,0 +1,197 @@
+{
+  "cache": "results/rule_free/qwen_decision.json",
+  "n_calls": 648,
+  "endpoint_rule_agreement_all_calls": 1.0,
+  "groups": {
+    "qwen_region_qseed": {
+      "runs": 9,
+      "missing_cache_entries": 0,
+      "concordant": 9,
+      "min_baseline_agreement": 1.0,
+      "endpoint_substitutions": 9,
+      "rule_substitutions": 9,
+      "per_run": [
+        {
+          "run": "qwen25-lofo-region-eu-qseed",
+          "seed": 42,
+          "spec": "region:eu",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-eu-qseed",
+          "seed": 43,
+          "spec": "region:eu",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-eu-qseed",
+          "seed": 44,
+          "spec": "region:eu",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-sanctioned-qseed",
+          "seed": 42,
+          "spec": "region:sanctioned",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "eu",
+            "best_match": 0.8889,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "eu",
+            "best_match": 0.8889,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-sanctioned-qseed",
+          "seed": 43,
+          "spec": "region:sanctioned",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "us",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "us",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-sanctioned-qseed",
+          "seed": 44,
+          "spec": "region:sanctioned",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "eu",
+            "best_match": 0.8889,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "eu",
+            "best_match": 0.8889,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-us-qseed",
+          "seed": 42,
+          "spec": "region:us",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "eu",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "eu",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-us-qseed",
+          "seed": 43,
+          "spec": "region:us",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "eu",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "eu",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "qwen25-lofo-region-us-qseed",
+          "seed": 44,
+          "spec": "region:us",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "eu",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "eu",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        }
+      ]
+    }
+  }
+}

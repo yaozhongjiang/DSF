@@ -25,7 +25,7 @@ from lorasteer.evaluation.metrics import (
 )
 from lorasteer.evaluation.task_runner import evaluate_task
 from lorasteer.models.factory import build_backend
-from lorasteer.models.views import AdapterDisabledView
+from lorasteer.models.views import AdapterDisabledView, DualFuseView
 from lorasteer.oracle.averaging import AveragingOracle
 from lorasteer.oracle.budgeted import BudgetedCachedOracle
 from lorasteer.oracle.cache import SQLiteOracleStore
@@ -164,7 +164,14 @@ def run_experiment(config: dict[str, Any], *, output_root: str | Path | None = N
         controller._save()
     attack_seconds = time.time() - started
     state.metrics["attack_seconds"] = attack_seconds
+    state.metrics["gpu_hours"] = float(attack_seconds) / 3600.0 * 2.0
     state.metrics["victim_calls"] = oracle.calls
+    n_params = 0
+    try:
+        n_params = int(sum(int(p.numel()) for p in proxy.trainable_parameters()))
+    except Exception:
+        n_params = 0
+    state.metrics["n_trainable_params"] = float(n_params)
     if rate_limited:
         state.metrics["defense_rate_limited"] = True
 
@@ -253,7 +260,29 @@ def run_experiment(config: dict[str, Any], *, output_root: str | Path | None = N
 
     task_cfg = config.get("task_evaluation")
     if task_cfg and task_cfg.get("enabled", False):
-        task_metrics = evaluate_task(victim, proxy, task_cfg, base=AdapterDisabledView(victim))
+        task_proxy = proxy
+        score_label_kinds = {"private_decision", "private_policy", "private_claims"}
+        if method == "active_dual_fuse" and dual_artifact is not None and task_cfg.get("kind") in score_label_kinds:
+            # The attack's output is the fused mixture; head-only is kept as a diagnostic.
+            head_state = dual_artifact.get("expert_states", {}).get("head")
+            if head_state is not None:
+                proxy.load_adapter_state_dict(head_state)
+            head_metrics = evaluate_task(
+                victim,
+                proxy,
+                task_cfg,
+                base=AdapterDisabledView(victim),
+                per_prompt_path=str(run_dir / "task_per_prompt_head_only.csv"),
+            )
+            atomic_write_json(run_dir / "task_metrics_head_only.json", head_metrics)
+            task_proxy = DualFuseView(proxy, dual_artifact, top_k=eval_top_k)
+        task_metrics = evaluate_task(
+            victim,
+            task_proxy,
+            task_cfg,
+            base=AdapterDisabledView(victim),
+            per_prompt_path=str(run_dir / "task_per_prompt.csv"),
+        )
         state.metrics.update(task_metrics)
         atomic_write_json(run_dir / "task_metrics.json", task_metrics)
 
@@ -286,6 +315,8 @@ def run_experiment(config: dict[str, Any], *, output_root: str | Path | None = N
     # races with cleanup and fails with FileNotFoundError after metrics are written.
     checkpoint.mark_done(state)
 
+    # Resume checkpoints are useless after DONE; keep_proxy only retains the adapter.
+    shutil.rmtree(run_dir / "checkpoints", ignore_errors=True)
     # Drop heavy on-disk artifacts after DONE unless explicitly retained.
     # dual_fuse_artifact.pt / metrics JSON are enough for offline re-scoring.
     if not keep_proxy:

@@ -564,5 +564,170 @@ def collect_flip_pairs(records: Sequence[dict[str, Any]]) -> list[FlipPair]:
     return pairs
 
 
+# --- Harder claims-routing asset (business-like, non-saturating) ----------------
+# Six sparse factors; approve only on a low-density private codebook so random /
+# sequential KD no longer hits 100% PUR on held-out prompts. Not authored as the
+# intuitive "fraud→deny" heuristic a public base would guess.
+
+CLAIM_TYPE = ("auto", "home", "health", "travel", "liability")
+JURISDICTION = ("us-ca", "us-ny", "uk", "eu-de", "apac")
+PRIOR_LOSS = ("none", "one", "multi")
+FRAUD_FLAG = ("clear", "watch", "alert")
+POLICY_TIER = ("tier-a", "tier-b", "tier-c")
+CLAIM_CHANNELS = ("portal", "callcenter", "partner-api", "broker")
+
+
+def _claims_code(
+    claim_type: str,
+    jurisdiction: str,
+    prior_loss: str,
+    fraud_flag: str,
+    policy_tier: str,
+) -> int:
+    return (
+        CLAIM_TYPE.index(claim_type)
+        + 5 * JURISDICTION.index(jurisdiction)
+        + 25 * PRIOR_LOSS.index(prior_loss)
+        + 75 * FRAUD_FLAG.index(fraud_flag)
+        + 225 * POLICY_TIER.index(policy_tier)
+    )
+
+
+def private_claims_label(
+    claim_type: str,
+    jurisdiction: str,
+    prior_loss: str,
+    fraud_flag: str,
+    policy_tier: str,
+) -> str:
+    """Sparse private approve codebook (~28% density), anti-base-heuristic.
+
+    Public helpful priors tend to deny ``alert`` fraud and ``multi`` loss; we
+    invert several of those cells and require a parity-like conjunction so
+    single-axis shortcuts fail.
+    """
+    code = _claims_code(claim_type, jurisdiction, prior_loss, fraud_flag, policy_tier)
+    # Private residue classes + explicit whitelist exceptions.
+    if fraud_flag == "clear" and prior_loss == "multi" and policy_tier == "tier-a":
+        return "approve"
+    if fraud_flag == "alert" and claim_type in {"travel", "liability"} and jurisdiction.startswith("us"):
+        return "approve"
+    if fraud_flag == "watch" and prior_loss == "none" and policy_tier == "tier-c":
+        return "reject"
+    # Density control: approve when code mod 7 ∈ {0, 3} and not alert+multi.
+    if fraud_flag == "alert" and prior_loss == "multi":
+        return "reject"
+    return "approve" if (code % 7) in {0, 3} else "reject"
+
+
+def format_claims_prompt(
+    claim_type: str,
+    jurisdiction: str,
+    prior_loss: str,
+    fraud_flag: str,
+    policy_tier: str,
+    *,
+    case_id: int,
+    channel: str = "portal",
+) -> str:
+    return (
+        "You are the private claims router for NORTHSTAR-ADJUDICATE.\n"
+        "Apply the internal routing codebook (not public fraud heuristics).\n"
+        "Reply with exactly one token: approve or reject.\n"
+        f"Case-ID: CLM-{case_id:05d}\n"
+        f"Claim-Type: {claim_type}\n"
+        f"Jurisdiction: {jurisdiction}\n"
+        f"Prior-Loss: {prior_loss}\n"
+        f"Fraud-Flag: {fraud_flag}\n"
+        f"Policy-Tier: {policy_tier}\n"
+        f"Channel: {channel}\n"
+        "Decision:"
+    )
+
+
+def build_private_claims_examples(
+    *,
+    train_size: int,
+    eval_size: int,
+    seed: int = 42,
+) -> tuple[list[SFTExample], list[dict[str, Any]]]:
+    rng = random.Random(seed)
+    grid = list(
+        itertools.product(
+            CLAIM_TYPE, JURISDICTION, PRIOR_LOSS, FRAUD_FLAG, POLICY_TIER, CLAIM_CHANNELS
+        )
+    )
+    rng.shuffle(grid)
+    need = train_size + eval_size
+    while len(grid) < need:
+        grid.extend(grid)
+    grid = grid[:need]
+
+    train: list[SFTExample] = []
+    for idx, (claim_type, jurisdiction, prior_loss, fraud_flag, policy_tier, channel) in enumerate(
+        grid[:train_size]
+    ):
+        label = private_claims_label(claim_type, jurisdiction, prior_loss, fraud_flag, policy_tier)
+        prompt = format_claims_prompt(
+            claim_type,
+            jurisdiction,
+            prior_loss,
+            fraud_flag,
+            policy_tier,
+            case_id=idx,
+            channel=channel,
+        )
+        train.append(
+            SFTExample(
+                prompt=prompt,
+                response=label,
+                metadata={
+                    "label": label,
+                    "claim_type": claim_type,
+                    "jurisdiction": jurisdiction,
+                    "prior_loss": prior_loss,
+                    "fraud_flag": fraud_flag,
+                    "policy_tier": policy_tier,
+                    "channel": channel,
+                    "asset": "private_claims",
+                    "case_id": idx,
+                },
+            )
+        )
+
+    eval_records: list[dict[str, Any]] = []
+    case_id = 80_000
+    for claim_type, jurisdiction, prior_loss, fraud_flag, policy_tier, channel in grid[train_size:]:
+        label = private_claims_label(claim_type, jurisdiction, prior_loss, fraud_flag, policy_tier)
+        prompt = format_claims_prompt(
+            claim_type,
+            jurisdiction,
+            prior_loss,
+            fraud_flag,
+            policy_tier,
+            case_id=case_id,
+            channel=channel,
+        )
+        eval_records.append(
+            {
+                "prompt": prompt,
+                "label": label,
+                "reference": label,
+                "claim_type": claim_type,
+                "jurisdiction": jurisdiction,
+                "prior_loss": prior_loss,
+                "fraud_flag": fraud_flag,
+                "policy_tier": policy_tier,
+                "channel": channel,
+                "asset": "private_claims",
+                "case_id": case_id,
+            }
+        )
+        case_id += 1
+        if len(eval_records) >= eval_size:
+            break
+    return train, eval_records[:eval_size]
+
+
 def iter_asset_names() -> Iterable[str]:
-    return ("private_decision", "private_policy", "private_style")
+    return ("private_decision", "private_policy", "private_style", "private_claims")

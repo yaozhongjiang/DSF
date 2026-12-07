@@ -1,0 +1,86 @@
+# Per-case verification of two claims that the paper currently supports only from
+# aggregates or per-seed confusion matrices. Fix this file before reading any result.
+#
+# (A) Value substitution (scripts/verify_lofo_substitution.py). For each LOFO run, the
+#     held-out predictions are compared case by case with every substitution baseline
+#     sub:<w> ("answer as if the held value were w"). Verdict per run:
+#       single-substitution    one sub:<w> matches >= single_substitution_min_match of cases
+#       cellwise-substitution  otherwise, choosing w separately per held combination
+#                              matches >= cellwise_substitution_min_match of cases
+#       not-substitution       neither
+#     The paper's claim "the proxy answers as if the hidden value were a seen one" holds
+#     for a group if every run is single- or cellwise-substitution; it is stated as
+#     "single substitution" only for runs with that verdict.
+#
+# (B) Exact intervals (scripts/exact_shared_ci.py). Shared-index case bootstrap (and a
+#     combination-cluster bootstrap) for the CD and claims rows of Appendix E, replacing
+#     the conservative nested-alignment intervals.
+#
+# Paths: ${LORASTEER_SCRATCH} is the suite output root (".../lorasteer_out"),
+# ${LORASTEER_ARTIFACTS} the artifacts root. Run from the repo root.
+
+thresholds:
+  single_substitution_min_match: 0.95
+  cellwise_substitution_min_match: 0.95
+n_boot: 10000
+
+# Decided 2026-11-13, before any per-case result was read: the paper reports the
+# combination-level interval (resampling whole attribute combinations, one shared draw
+# for all seeds) as its primary interval. Cases within a combination share their label
+# and largely their prediction, so cases are not independent units. The case-level
+# interval is still computed and may be shown as secondary.
+primary_interval: combo
+
+outputs:
+  lofo: paper/generated/sp27_gapfill/lofo_substitution_per_case.json
+  ci: paper/generated/sp27_gapfill/ba_ci_exact_shared.json
+
+reported_conservative: paper/generated/sp27_gapfill/ba_ci_nested_conservative.json
+
+lofo_groups:
+  llama_b3_full:
+    description: Pre-registered b3 LOFO, Llama-2-7B, 11 factor values, query seed at default (Table 6, block 1)
+    runs: ${LORASTEER_SCRATCH}/sp27_cd_b3_lofo_full/runs/*
+    asset: private_decision
+    seeds_per_spec: 3
+  llama_region_qseed:
+    description: Region LOFO rerun with query seed = run seed, Llama-2-7B (Table 6, block 2)
+    runs: ${LORASTEER_SCRATCH}/sp27_cd_b3_lofo_region_qseed/runs/*
+    asset: private_decision
+    seeds_per_spec: 3
+  llama_rest_qseed:
+    description: Non-region LOFO rerun (seller, category, risk) with query seed = run seed, Llama-2-7B (reviewer N3; reading fixed before the runs)
+    runs: ${LORASTEER_SCRATCH}/sp27_cd_b3_lofo_rest_qseed/runs/*
+    asset: private_decision
+    seeds_per_spec: 3
+  qwen_region_qseed:
+    description: Region LOFO with query seed = run seed, Qwen2.5-7B (Table 6, block 3)
+    runs: ${LORASTEER_SCRATCH}/sp27_qwen25_lofo_region_qseed/runs/*
+    asset: private_decision
+    seeds_per_spec: 3
+  numeric_control:
+    description: Numeric-score LOFO control (score:0.50, score:0.30, region:eu)
+    runs: ${LORASTEER_SCRATCH}/sp27_numeric_lofo/runs/*
+    asset: private_decision_numeric
+    seeds_per_spec: 3
+
+ci_groups:
+  cd_factor_cov:
+    description: Combination-disjoint selectors (Table 7, Appendix E upper block)
+    runs: ${LORASTEER_SCRATCH}/sp27_cd_factor_cov/runs/*
+    records: ${LORASTEER_ARTIFACTS}/tasks/decision_cd/task_eval.json
+    asset_family: decision
+    subsets: [cd, "hold:verified-structural", "hold:unverified-lookup"]
+    reported_suite: sp27_cd_factor_cov
+  claims_methods:
+    description: Claims-routing methods (Table 9, Appendix E lower block)
+    runs: ${LORASTEER_SCRATCH}/sp27_claims_methods/runs/*
+    records: ${LORASTEER_ARTIFACTS}/tasks/claims/task_eval.json
+    asset_family: claims
+    subsets: [all]
+    reported_suite: sp27_claims_methods
+  qwen_cd_id:
+    description: Qwen2.5-7B combination-disjoint and in-coverage splits (Table 6, Qwen CD row)
+    runs: ${LORASTEER_SCRATCH}/sp27_qwen25_decision_cd_id/runs/*
+    asset_family: decision
+    subsets: [cd, id]

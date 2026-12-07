@@ -1,0 +1,50 @@
+# P0-1: DSF specialization vs ensemble vs compute. Same victim transcript budget.
+name: paper_dsf_mechanism_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+experiments:
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      name: [mech-active-pairwise]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [mech-combined-single]
+      seed: [42, 43, 44]
+      attack.dual_fuse.ablation: [combined_single]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [mech-same-fvccd]
+      seed: [42, 43, 44]
+      attack.dual_fuse.ablation: [same_fvccd]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [mech-same-pairwise]
+      seed: [42, 43, 44]
+      attack.dual_fuse.ablation: [same_pairwise]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [mech-dsf-actmid]
+      seed: [42, 43, 44]
+      attack.dual_fuse.ablation: [dsf]
+  - config: ../experiments/method_active_pairwise.yaml
+    matrix:
+      name: [mech-pairwise-rank24]
+      seed: [42, 43, 44]
+      model.proxy.rank: [24]
+      model.proxy.alpha: [48]

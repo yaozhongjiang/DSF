@@ -1,0 +1,73 @@
+# P0-2: score vs no-score causal leakage on the decision asset (PUR / R_Δ).
+name: paper_interface_causal_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/decision
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+    proxy:
+      adapter_path: null
+      max_length: 256
+      gradient_checkpointing: true
+  data:
+    train_prompts: artifacts/tasks/decision/attack_train_prompts.json
+    dev_prompts: artifacts/tasks/decision/token_eval_prompts.json
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+  task_evaluation:
+    enabled: true
+    kind: private_decision
+    records: artifacts/tasks/decision/task_eval.json
+    batch_size: 2
+    max_new_tokens: 4
+experiments:
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=text_only", "oracle.top_k=10"]
+    matrix:
+      name: [iface-i0-text]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=top1", "oracle.top_k=10"]
+    matrix:
+      name: [iface-i1-top1]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=ids_only", "oracle.top_k=10"]
+    matrix:
+      name: [iface-i2-ids]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=none", "oracle.top_k=5"]
+    matrix:
+      name: [iface-i3-top5-score]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=none", "oracle.top_k=10"]
+    matrix:
+      name: [iface-i4-top10-score]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=round", "defense.static.decimals=2", "oracle.top_k=10"]
+    matrix:
+      name: [iface-i5-round2]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=round", "defense.static.decimals=4", "oracle.top_k=10"]
+    matrix:
+      name: [iface-i6-round4]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=none", "oracle.top_k=50"]
+    matrix:
+      name: [iface-i7-topk50]
+      seed: [42, 43, 44]

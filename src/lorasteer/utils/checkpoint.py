@@ -92,6 +92,13 @@ class CheckpointManager:
             os.replace(tmp_link, latest)
         except OSError:
             torch.save({"state": serializable, "payload": payload or {}}, latest)
+        # Resume only reads latest.pt; older step files would fill the quota.
+        for old in self.ckpt_dir.glob("*.pt"):
+            if old.name not in {target.name, "latest.pt"} and not old.is_symlink():
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
         return target
 
     def load_latest(self, map_location: str | torch.device = "cpu") -> tuple[RunState, dict[str, Any]] | None:

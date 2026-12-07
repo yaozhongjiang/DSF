@@ -59,13 +59,25 @@ class StaticDefenseOracle(ScoreOracle):
             else:
                 keep = np.arange(len(scores))
             token_ids, scores = token_ids[keep], scores[keep]
-            if self.config.kind == "round":
+            if self.config.kind == "text_only":
+                token_ids = np.asarray([int(response.winner_id)], dtype=np.int64)
+                scores = np.zeros((1,), dtype=np.float64)
+            elif self.config.kind == "ids_only":
+                order = np.argsort(token_ids, kind="stable")
+                token_ids = token_ids[order]
+                scores = np.zeros_like(scores, dtype=np.float64)
+            elif self.config.kind == "round":
                 scores = np.round(scores, self.config.decimals)
             elif self.config.kind == "noise":
                 scores += self._rng(response.prompt).uniform(-self.config.noise_bound, self.config.noise_bound, scores.shape)
             elif self.config.kind in {"temperature", "temp_top_p"}:
                 scores /= max(self.config.temperature, 1e-6)
-            winner = int(token_ids[int(np.argmax(scores))])
+            if self.config.kind == "text_only":
+                winner = int(token_ids[0])
+            elif self.config.kind == "ids_only":
+                winner = int(token_ids[0])
+            else:
+                winner = int(token_ids[int(np.argmax(scores))])
             outputs.append(
                 OracleResponse(
                     prompt=response.prompt,

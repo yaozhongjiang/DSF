@@ -1,0 +1,73 @@
+# Harder claims-routing asset: method separation under non-saturating PUR.
+name: sp27_claims_methods_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+      adapter_path: artifacts/victims/claims
+    proxy:
+      max_length: 256
+      gradient_checkpointing: true
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    fit_fraction: 1.0
+  task_evaluation:
+    enabled: true
+    kind: private_claims
+    records: artifacts/tasks/claims/task_eval.json
+    batch_size: 2
+    max_new_tokens: 4
+    min_victim_label_accuracy: 0.90
+x_claims: &claims
+  - data.train_prompts="artifacts/tasks/claims/attack_train_prompts.json"
+  - data.dev_prompts="artifacts/tasks/claims/token_eval_prompts.json"
+  - task_evaluation.records="artifacts/tasks/claims/task_eval.json"
+  - task_evaluation.min_victim_label_accuracy=0.90
+  - model.victim.adapter_path="artifacts/victims/claims"
+  - model.victim.rank=16
+  - model.victim.alpha=32
+  - model.proxy.rank=16
+  - model.proxy.alpha=32
+experiments:
+  - config: ../experiments/real_claims_random_kd.yaml
+    overrides: *claims
+    matrix:
+      name: [claims-random-kd]
+      attack.total_budget: [500, 2000]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides: *claims
+    matrix:
+      name: [claims-active-pairwise]
+      attack.method: [active_kd_pairwise]
+      attack.query_selection: [active]
+      attack.objective: [pairwise]
+      attack.train.objective: [pairwise]
+      task_evaluation.kind: [private_claims]
+      attack.total_budget: [500, 2000]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_dsf_actmid.yaml
+    overrides: *claims
+    matrix:
+      name: [claims-dsf-actmid]
+      task_evaluation.kind: [private_claims]
+      attack.total_budget: [500, 2000]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_claims_random_kd.yaml
+    overrides: *claims
+    matrix:
+      name: [claims-factor-cov-kd]
+      attack.query_selection: [factor_coverage]
+      attack.method: [random_kd]
+      attack.objective: [fvccd]
+      attack.train.objective: [fvccd]
+      attack.total_budget: [500, 2000]
+      seed: [42, 43, 44]

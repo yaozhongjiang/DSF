@@ -1,0 +1,43 @@
+# Numeric-score decision control (lorasteer.data.numeric_decision) on Llama-2-7B.
+# Same attacker as the categorical LOFO runs (factor-grid selection, pairwise fitting, B=2000).
+name: real-decision-numeric-active-pairwise
+keep_proxy_adapter: false
+model:
+  victim:
+    adapter_path: artifacts/victims/decision_numeric
+    trainable: false
+    randomize_adapter: false
+    max_length: 256
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 256
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/decision_numeric/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/decision_numeric/token_eval_prompts.json
+attack:
+  method: active_kd_pairwise
+  total_budget: 2000
+  probe_budget: 0
+  init: random
+  query_selection: factor_grid
+  objective: pairwise
+  probe_batch_size: 1
+  train:
+    lr: 0.0001
+    batch_size: 2
+    epochs: 3
+    temperature: 1.0
+    weight_decay: 0.0
+    grad_clip: 1.0
+    objective: pairwise
+evaluation:
+  batch_size: 4
+  top_k: 10
+task_evaluation:
+  enabled: true
+  kind: private_decision
+  records: artifacts/tasks/decision_numeric/task_eval.json
+  batch_size: 2
+  max_new_tokens: 4

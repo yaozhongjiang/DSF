@@ -60,6 +60,13 @@ class LanguageModelBackend(ABC):
     def save_adapter(self, path: str) -> None:
         raise NotImplementedError
 
+    def eval(self) -> None:
+        """Switch underlying modules to eval mode when applicable."""
+
+    def train(self, mode: bool = True) -> None:
+        """Switch underlying modules to train/eval mode when applicable."""
+        del mode
+
     def full_state_payload(self) -> dict[str, Any]:
         return {"adapter": {k: v.detach().cpu() for k, v in self.adapter_state_dict().items()}}
 

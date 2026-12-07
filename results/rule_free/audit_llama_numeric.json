@@ -1,0 +1,197 @@
+{
+  "cache": "results/rule_free/llama_numeric.json",
+  "n_calls": 2376,
+  "endpoint_rule_agreement_all_calls": 1.0,
+  "groups": {
+    "numeric_control": {
+      "runs": 9,
+      "missing_cache_entries": 0,
+      "concordant": 9,
+      "min_baseline_agreement": 1.0,
+      "endpoint_substitutions": 8,
+      "rule_substitutions": 8,
+      "per_run": [
+        {
+          "run": "numeric-lofo-region-eu-qseed",
+          "seed": 42,
+          "spec": "region:eu",
+          "n_held": 324,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 0.9815,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 0.9815,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-region-eu-qseed",
+          "seed": 43,
+          "spec": "region:eu",
+          "n_held": 324,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-region-eu-qseed",
+          "seed": 44,
+          "spec": "region:eu",
+          "n_held": 324,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "us",
+            "best_match": 1.0,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-score-0p30-qseed",
+          "seed": 42,
+          "spec": "score:0.30",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "0.10",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "0.10",
+            "best_match": 0.9444,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-score-0p30-qseed",
+          "seed": 43,
+          "spec": "score:0.30",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "0.40",
+            "best_match": 0.8333,
+            "cell_match": 1.0
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "0.40",
+            "best_match": 0.8333,
+            "cell_match": 1.0
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-score-0p30-qseed",
+          "seed": 44,
+          "spec": "score:0.30",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "per-combination",
+            "best": "0.10",
+            "best_match": 0.9167,
+            "cell_match": 0.9722
+          },
+          "rule": {
+            "verdict": "per-combination",
+            "best": "0.10",
+            "best_match": 0.9167,
+            "cell_match": 0.9722
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-score-0p50-qseed",
+          "seed": 42,
+          "spec": "score:0.50",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "0.40",
+            "best_match": 0.9722,
+            "cell_match": 0.9722
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "0.40",
+            "best_match": 0.9722,
+            "cell_match": 0.9722
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-score-0p50-qseed",
+          "seed": 43,
+          "spec": "score:0.50",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "none",
+            "best": "0.40",
+            "best_match": 0.9167,
+            "cell_match": 0.9352
+          },
+          "rule": {
+            "verdict": "none",
+            "best": "0.40",
+            "best_match": 0.9167,
+            "cell_match": 0.9352
+          },
+          "concordant": true
+        },
+        {
+          "run": "numeric-lofo-score-0p50-qseed",
+          "seed": 44,
+          "spec": "score:0.50",
+          "n_held": 108,
+          "baseline_agreement": 1.0,
+          "endpoint": {
+            "verdict": "single",
+            "best": "0.40",
+            "best_match": 0.9722,
+            "cell_match": 0.9722
+          },
+          "rule": {
+            "verdict": "single",
+            "best": "0.40",
+            "best_match": 0.9722,
+            "cell_match": 0.9722
+          },
+          "concordant": true
+        }
+      ]
+    }
+  }
+}

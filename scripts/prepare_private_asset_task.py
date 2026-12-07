@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from lorasteer.data.private_assets import (
+    build_private_claims_examples,
     build_private_decision_examples,
     build_private_policy_examples,
     build_private_style_examples,
@@ -19,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--asset",
-        choices=["private_decision", "private_policy", "private_style", "all"],
+        choices=["private_decision", "private_policy", "private_style", "private_claims", "all"],
         default="all",
     )
     parser.add_argument("--output-root", type=Path, required=True)
@@ -29,7 +30,7 @@ def main() -> None:
     args = parser.parse_args()
 
     assets = (
-        ["private_decision", "private_policy", "private_style"]
+        ["private_decision", "private_policy", "private_style", "private_claims"]
         if args.asset == "all"
         else [args.asset]
     )
@@ -37,6 +38,7 @@ def main() -> None:
         "private_decision": build_private_decision_examples,
         "private_policy": build_private_policy_examples,
         "private_style": build_private_style_examples,
+        "private_claims": build_private_claims_examples,
     }
     for name in assets:
         train, evaluation = builders[name](
@@ -44,12 +46,13 @@ def main() -> None:
             eval_size=args.eval_size,
             seed=args.seed,
         )
-        output = args.output_root / name.replace("private_", "")
-        # Keep directory names short: decision / policy / style
+        # Keep directory names short: decision / policy / style / claims
         if name == "private_decision":
             output = args.output_root / "decision"
         elif name == "private_policy":
             output = args.output_root / "policy"
+        elif name == "private_claims":
+            output = args.output_root / "claims"
         else:
             output = args.output_root / "style"
         output.mkdir(parents=True, exist_ok=True)

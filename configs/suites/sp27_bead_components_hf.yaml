@@ -1,0 +1,75 @@
+# Corrected-scorer BEAD component arms for tab:defensemix.
+name: sp27_bead_components_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+  defense:
+    kind: bead
+    bead:
+      enabled: true
+      weights: [1.0, 1.0, 1.2, 0.4, 0.8, 1.0]
+      bias: -2.2
+      ema_rho: 0.25
+      enter_hardened: 0.4
+      enter_low: 0.7
+      exit_hardened: 0.25
+      exit_low: 0.55
+      cooldown_requests: 4
+      normal: {top_k: 50, temperature: 1.0, quantization: 0.0, noise_bound: 0.0}
+      hardened:
+        top_k: 10
+        temperature: 1.15
+        quantization: 0.05
+        noise_bound: 0.04
+        near_tie_margin: 0.25
+        preserve_winner_margin: 0.30
+      low: {top_k: 1}
+      rate_limit_after_low: 200
+      seed: 2026
+      feature:
+        history_size: 128
+        burst_window_seconds: 60
+        burst_reference_calls: 20
+        repeat_similarity: 0.92
+        boundary_margin: 0.25
+experiments:
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "defense.kind=none"
+      - "name=comp-none"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "name=comp-cbve"
+      - "defense.bead.use_tacm=false"
+      - "defense.bead.use_cbve=true"
+      - "defense.bead.use_aadr=false"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "name=comp-cbve-aadr"
+      - "defense.bead.use_tacm=false"
+      - "defense.bead.use_cbve=true"
+      - "defense.bead.use_aadr=true"
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "name=comp-full-bead"
+      - "defense.bead.use_tacm=true"
+      - "defense.bead.use_cbve=true"
+      - "defense.bead.use_aadr=true"
+    matrix: {seed: [42, 43, 44]}

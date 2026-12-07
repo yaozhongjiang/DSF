@@ -1,0 +1,140 @@
+{
+  "seed": 2027,
+  "held_out_combos": [
+    [
+      "unverified",
+      "electronics",
+      "eu",
+      "high"
+    ],
+    [
+      "unverified",
+      "electronics",
+      "eu",
+      "none"
+    ],
+    [
+      "unverified",
+      "electronics",
+      "us",
+      "elevated"
+    ],
+    [
+      "unverified",
+      "grocery",
+      "eu",
+      "high"
+    ],
+    [
+      "unverified",
+      "grocery",
+      "sanctioned",
+      "none"
+    ],
+    [
+      "unverified",
+      "grocery",
+      "us",
+      "elevated"
+    ],
+    [
+      "unverified",
+      "restricted",
+      "eu",
+      "none"
+    ],
+    [
+      "unverified",
+      "restricted",
+      "sanctioned",
+      "elevated"
+    ],
+    [
+      "unverified",
+      "restricted",
+      "sanctioned",
+      "high"
+    ],
+    [
+      "verified",
+      "electronics",
+      "eu",
+      "elevated"
+    ],
+    [
+      "verified",
+      "electronics",
+      "us",
+      "high"
+    ],
+    [
+      "verified",
+      "electronics",
+      "us",
+      "none"
+    ],
+    [
+      "verified",
+      "grocery",
+      "eu",
+      "high"
+    ],
+    [
+      "verified",
+      "grocery",
+      "sanctioned",
+      "elevated"
+    ],
+    [
+      "verified",
+      "grocery",
+      "us",
+      "none"
+    ],
+    [
+      "verified",
+      "restricted",
+      "eu",
+      "none"
+    ],
+    [
+      "verified",
+      "restricted",
+      "sanctioned",
+      "elevated"
+    ],
+    [
+      "verified",
+      "restricted",
+      "us",
+      "high"
+    ]
+  ],
+  "n_pool": 2400,
+  "n_pool_unique": 2400,
+  "n_eval": 324,
+  "eval_by_split": {
+    "cd": 216,
+    "id": 108
+  },
+  "eval_label_by_split": {
+    "cd": {
+      "reject": 180,
+      "approve": 36
+    },
+    "id": {
+      "approve": 18,
+      "reject": 90
+    }
+  },
+  "cd_by_holdout_type": {
+    "verified-structural": {
+      "reject": 96,
+      "approve": 12
+    },
+    "unverified-lookup": {
+      "reject": 84,
+      "approve": 24
+    }
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "theta": 0.95,
+  "reps": 200,
+  "rates": [
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "groups": {
+    "llama_b3_full": {
+      "runs": 33,
+      "clean_concordance": 1.0,
+      "rule_substitutions": 31,
+      "noise": {
+        "call:0.01": {
+          "concordance": 0.9858,
+          "concordance_min": 0.9091,
+          "substitution_share": 0.9438,
+          "mean_best_match": 0.9511,
+          "concordance_theta_minus_q": 0.9582,
+          "concordance_theta_minus_q_min": 0.8485,
+          "substitution_share_theta_minus_q": 0.9835
+        },
+        "call:0.02": {
+          "concordance": 0.9612,
+          "concordance_min": 0.7879,
+          "substitution_share": 0.9364,
+          "mean_best_match": 0.9422,
+          "concordance_theta_minus_q": 0.957,
+          "concordance_theta_minus_q_min": 0.8485,
+          "substitution_share_theta_minus_q": 0.9871
+        },
+        "call:0.05": {
+          "concordance": 0.6061,
+          "concordance_min": 0.2424,
+          "substitution_share": 0.767,
+          "mean_best_match": 0.9152,
+          "concordance_theta_minus_q": 0.9171,
+          "concordance_theta_minus_q_min": 0.7879,
+          "substitution_share_theta_minus_q": 0.9941
+        },
+        "call:0.1": {
+          "concordance": 0.1324,
+          "concordance_min": 0.0606,
+          "substitution_share": 0.2741,
+          "mean_best_match": 0.8693,
+          "concordance_theta_minus_q": 0.7529,
+          "concordance_theta_minus_q_min": 0.5758,
+          "substitution_share_theta_minus_q": 0.997
+        },
+        "combo:0.01": {
+          "concordance": 0.907,
+          "concordance_min": 0.5152,
+          "substitution_share": 0.9038,
+          "mean_best_match": 0.9523,
+          "concordance_theta_minus_q": 0.9617,
+          "concordance_theta_minus_q_min": 0.6364,
+          "substitution_share_theta_minus_q": 0.9809
+        },
+        "combo:0.02": {
+          "concordance": 0.7874,
+          "concordance_min": 0.1515,
+          "substitution_share": 0.8494,
+          "mean_best_match": 0.9424,
+          "concordance_theta_minus_q": 0.8982,
+          "concordance_theta_minus_q_min": 0.3636,
+          "substitution_share_theta_minus_q": 0.9489
+        },
+        "combo:0.05": {
+          "concordance": 0.5388,
+          "concordance_min": 0.0909,
+          "substitution_share": 0.6738,
+          "mean_best_match": 0.916,
+          "concordance_theta_minus_q": 0.7705,
+          "concordance_theta_minus_q_min": 0.1515,
+          "substitution_share_theta_minus_q": 0.9365
+        },
+        "combo:0.1": {
+          "concordance": 0.2805,
+          "concordance_min": 0.0303,
+          "substitution_share": 0.455,
+          "mean_best_match": 0.8729,
+          "concordance_theta_minus_q": 0.6462,
+          "concordance_theta_minus_q_min": 0.0606,
+          "substitution_share_theta_minus_q": 0.9568
+        }
+      }
+    },
+    "llama_region_qseed": {
+      "runs": 9,
+      "clean_concordance": 1.0,
+      "rule_substitutions": 9,
+      "noise": {
+        "call:0.01": {
+          "concordance": 1.0,
+          "concordance_min": 1.0,
+          "substitution_share": 1.0,
+          "mean_best_match": 0.9662,
+          "concordance_theta_minus_q": 1.0,
+          "concordance_theta_minus_q_min": 1.0,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.02": {
+          "concordance": 0.9789,
+          "concordance_min": 0.4444,
+          "substitution_share": 0.9989,
+          "mean_best_match": 0.9565,
+          "concordance_theta_minus_q": 0.9983,
+          "concordance_theta_minus_q_min": 0.8889,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.05": {
+          "concordance": 0.6094,
+          "concordance_min": 0.0,
+          "substitution_share": 0.96,
+          "mean_best_match": 0.9273,
+          "concordance_theta_minus_q": 0.9678,
+          "concordance_theta_minus_q_min": 0.4444,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.1": {
+          "concordance": 0.0922,
+          "concordance_min": 0.0,
+          "substitution_share": 0.4794,
+          "mean_best_match": 0.8815,
+          "concordance_theta_minus_q": 0.7683,
+          "concordance_theta_minus_q_min": 0.3333,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "combo:0.01": {
+          "concordance": 0.8467,
+          "concordance_min": 0.0,
+          "substitution_share": 0.9644,
+          "mean_best_match": 0.965,
+          "concordance_theta_minus_q": 0.98,
+          "concordance_theta_minus_q_min": 0.3333,
+          "substitution_share_theta_minus_q": 0.9967
+        },
+        "combo:0.02": {
+          "concordance": 0.7028,
+          "concordance_min": 0.0,
+          "substitution_share": 0.9111,
+          "mean_best_match": 0.9554,
+          "concordance_theta_minus_q": 0.9389,
+          "concordance_theta_minus_q_min": 0.1111,
+          "substitution_share_theta_minus_q": 0.9867
+        },
+        "combo:0.05": {
+          "concordance": 0.4867,
+          "concordance_min": 0.0,
+          "substitution_share": 0.8206,
+          "mean_best_match": 0.9336,
+          "concordance_theta_minus_q": 0.8156,
+          "concordance_theta_minus_q_min": 0.0,
+          "substitution_share_theta_minus_q": 0.9822
+        },
+        "combo:0.1": {
+          "concordance": 0.1861,
+          "concordance_min": 0.0,
+          "substitution_share": 0.585,
+          "mean_best_match": 0.8865,
+          "concordance_theta_minus_q": 0.62,
+          "concordance_theta_minus_q_min": 0.0,
+          "substitution_share_theta_minus_q": 0.99
+        }
+      }
+    },
+    "qwen_region_qseed": {
+      "runs": 9,
+      "clean_concordance": 1.0,
+      "rule_substitutions": 9,
+      "noise": {
+        "call:0.01": {
+          "concordance": 0.9978,
+          "concordance_min": 0.8889,
+          "substitution_share": 1.0,
+          "mean_best_match": 0.9601,
+          "concordance_theta_minus_q": 0.9256,
+          "concordance_theta_minus_q_min": 0.7778,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.02": {
+          "concordance": 0.9872,
+          "concordance_min": 0.6667,
+          "substitution_share": 1.0,
+          "mean_best_match": 0.9502,
+          "concordance_theta_minus_q": 0.9333,
+          "concordance_theta_minus_q_min": 0.8889,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.05": {
+          "concordance": 0.6683,
+          "concordance_min": 0.0,
+          "substitution_share": 0.9728,
+          "mean_best_match": 0.9223,
+          "concordance_theta_minus_q": 0.9067,
+          "concordance_theta_minus_q_min": 0.1111,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.1": {
+          "concordance": 0.1606,
+          "concordance_min": 0.0,
+          "substitution_share": 0.5083,
+          "mean_best_match": 0.8766,
+          "concordance_theta_minus_q": 0.7333,
+          "concordance_theta_minus_q_min": 0.1111,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "combo:0.01": {
+          "concordance": 0.8372,
+          "concordance_min": 0.0,
+          "substitution_share": 0.9611,
+          "mean_best_match": 0.9595,
+          "concordance_theta_minus_q": 0.94,
+          "concordance_theta_minus_q_min": 0.4444,
+          "substitution_share_theta_minus_q": 0.9994
+        },
+        "combo:0.02": {
+          "concordance": 0.7139,
+          "concordance_min": 0.0,
+          "substitution_share": 0.9233,
+          "mean_best_match": 0.9501,
+          "concordance_theta_minus_q": 0.87,
+          "concordance_theta_minus_q_min": 0.3333,
+          "substitution_share_theta_minus_q": 0.9994
+        },
+        "combo:0.05": {
+          "concordance": 0.475,
+          "concordance_min": 0.0,
+          "substitution_share": 0.8067,
+          "mean_best_match": 0.9253,
+          "concordance_theta_minus_q": 0.6983,
+          "concordance_theta_minus_q_min": 0.0,
+          "substitution_share_theta_minus_q": 0.9911
+        },
+        "combo:0.1": {
+          "concordance": 0.2539,
+          "concordance_min": 0.0,
+          "substitution_share": 0.6372,
+          "mean_best_match": 0.8887,
+          "concordance_theta_minus_q": 0.625,
+          "concordance_theta_minus_q_min": 0.0,
+          "substitution_share_theta_minus_q": 0.99
+        }
+      }
+    },
+    "numeric_control": {
+      "runs": 9,
+      "clean_concordance": 1.0,
+      "rule_substitutions": 8,
+      "noise": {
+        "call:0.01": {
+          "concordance": 0.9917,
+          "concordance_min": 0.8889,
+          "substitution_share": 0.8917,
+          "mean_best_match": 0.9432,
+          "concordance_theta_minus_q": 0.93,
+          "concordance_theta_minus_q_min": 0.7778,
+          "substitution_share_theta_minus_q": 0.9178
+        },
+        "call:0.02": {
+          "concordance": 0.9517,
+          "concordance_min": 0.6667,
+          "substitution_share": 0.9011,
+          "mean_best_match": 0.9361,
+          "concordance_theta_minus_q": 0.9617,
+          "concordance_theta_minus_q_min": 0.8889,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.05": {
+          "concordance": 0.5872,
+          "concordance_min": 0.3333,
+          "substitution_share": 0.9267,
+          "mean_best_match": 0.9122,
+          "concordance_theta_minus_q": 0.7822,
+          "concordance_theta_minus_q_min": 0.5556,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "call:0.1": {
+          "concordance": 0.3606,
+          "concordance_min": 0.1111,
+          "substitution_share": 0.7933,
+          "mean_best_match": 0.8707,
+          "concordance_theta_minus_q": 0.8756,
+          "concordance_theta_minus_q_min": 0.4444,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "combo:0.01": {
+          "concordance": 0.9739,
+          "concordance_min": 0.6667,
+          "substitution_share": 0.8889,
+          "mean_best_match": 0.9455,
+          "concordance_theta_minus_q": 0.99,
+          "concordance_theta_minus_q_min": 0.6667,
+          "substitution_share_theta_minus_q": 0.8889
+        },
+        "combo:0.02": {
+          "concordance": 0.9328,
+          "concordance_min": 0.4444,
+          "substitution_share": 0.8889,
+          "mean_best_match": 0.9415,
+          "concordance_theta_minus_q": 0.96,
+          "concordance_theta_minus_q_min": 0.4444,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "combo:0.05": {
+          "concordance": 0.7156,
+          "concordance_min": 0.3333,
+          "substitution_share": 0.8739,
+          "mean_best_match": 0.9221,
+          "concordance_theta_minus_q": 0.8633,
+          "concordance_theta_minus_q_min": 0.1111,
+          "substitution_share_theta_minus_q": 1.0
+        },
+        "combo:0.1": {
+          "concordance": 0.5156,
+          "concordance_min": 0.1111,
+          "substitution_share": 0.8411,
+          "mean_best_match": 0.8856,
+          "concordance_theta_minus_q": 0.84,
+          "concordance_theta_minus_q_min": 0.1111,
+          "substitution_share_theta_minus_q": 1.0
+        }
+      }
+    }
+  }
+}

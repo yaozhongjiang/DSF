@@ -18,8 +18,13 @@ def build_backend(config: dict[str, Any]) -> LanguageModelBackend:
         adapter_scale = float(values.pop("adapter_scale", 1.0))
         if "target_modules" in values and isinstance(values["target_modules"], list):
             values["target_modules"] = tuple(values["target_modules"])
+        # Never clobber a loaded PEFT checkpoint with synthetic delta noise.
+        # Hosted e2e previously hit Top-1≈0.005 because hf_base left
+        # randomize_adapter=true while adapter_path pointed at controlled_sft;
+        # HTTP served the real adapter, local eval victim was re-randomized.
+        adapter_path = values.get("adapter_path")
         model = HFBackend(HFBackendConfig(**values))
-        if randomize:
+        if randomize and not adapter_path:
             model.randomize_adapter(adapter_seed, adapter_scale)
         return model
     raise ValueError(f"Unknown backend: {backend}")

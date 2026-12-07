@@ -114,6 +114,34 @@ def main() -> None:
         )
     )
 
+    clean_conf = []
+    prot_conf = []
+    correct = []
+    for a, b in zip(clean, protected, strict=True):
+        pa = normalized_distribution(a.token_ids, a.scores)
+        pb = normalized_distribution(b.token_ids, b.scores)
+        p_true = pb.get(int(a.winner_id), 0.0)
+        conf = max(pb.values()) if pb else 0.0
+        prot_conf.append(conf)
+        clean_conf.append(max(pa.values()) if pa else 0.0)
+        correct.append(float(int(b.winner_id) == int(a.winner_id)))
+    prot_conf_a = np.asarray(prot_conf, dtype=np.float64)
+    correct_a = np.asarray(correct, dtype=np.float64)
+    brier = float(np.mean((prot_conf_a - correct_a) ** 2))
+    # 10-bin ECE on defended winner-confidence vs clean-winner retention.
+    bins = np.linspace(0.0, 1.0, 11)
+    ece = 0.0
+    for lo, hi in zip(bins[:-1], bins[1:]):
+        mask = (prot_conf_a >= lo) & (prot_conf_a < hi if hi < 1 else prot_conf_a <= hi)
+        if not np.any(mask):
+            continue
+        ece += float(mask.mean() * abs(correct_a[mask].mean() - prot_conf_a[mask].mean()))
+    coverage_risk = {}
+    for thr in (0.5, 0.7, 0.9):
+        sel = prot_conf_a >= thr
+        coverage_risk[f"coverage_{thr}"] = float(sel.mean())
+        coverage_risk[f"selective_acc_{thr}"] = float(correct_a[sel].mean()) if np.any(sel) else None
+
     fpr = None
     escalation_rate = None
     if isinstance(defended, BEADOracle):
@@ -133,6 +161,9 @@ def main() -> None:
     result = {
         "benign_top1_retention": retention,
         "benign_score_l1": score_error,
+        "brier": brier,
+        "ece": ece,
+        **coverage_risk,
         "p50_latency_seconds": float(np.quantile(latency, 0.50)),
         "p95_latency_seconds": float(np.quantile(latency, 0.95)),
         "count": len(prompts),

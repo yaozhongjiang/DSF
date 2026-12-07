@@ -1,0 +1,8 @@
+# S&P27 cross-base (mistral); the Llama-2 same-base row is sp27_core/lorasteer.
+name: sp27_cross_mistral_hf
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/cross_l2_mistral.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/same_mistral.yaml
+    matrix: {seed: [42, 43, 44]}

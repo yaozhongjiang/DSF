@@ -1,0 +1,276 @@
+{
+  "runs": [
+    {
+      "run": "wide-nat-s1p0-d0",
+      "sample": "nat_s1.0_d0",
+      "seed": 42,
+      "ID_BA": 0.7143,
+      "ID_agr": 0.9403,
+      "CD_BA": 0.7361,
+      "CD_agr": 0.9185,
+      "CD_recA": 0.4722,
+      "CD_BA_ci95_cells": [
+        0.6547,
+        0.8167
+      ],
+      "CD_BA_class_covered": 0.7361,
+      "CD_match_nn1": 0.9571,
+      "weighted_agr": 0.9616,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p0-d0",
+      "sample": "nat_s1.0_d0",
+      "seed": 43,
+      "ID_BA": 0.923,
+      "ID_agr": 0.9751,
+      "CD_BA": 0.8703,
+      "CD_agr": 0.9342,
+      "CD_recA": 0.7778,
+      "CD_BA_ci95_cells": [
+        0.7954,
+        0.936
+      ],
+      "CD_BA_class_covered": 0.8703,
+      "CD_match_nn1": 0.9041,
+      "weighted_agr": 0.9626,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p0-d0",
+      "sample": "nat_s1.0_d0",
+      "seed": 44,
+      "ID_BA": 0.7857,
+      "ID_agr": 0.9552,
+      "CD_BA": 0.8068,
+      "CD_agr": 0.9356,
+      "CD_recA": 0.6204,
+      "CD_BA_ci95_cells": [
+        0.7272,
+        0.8856
+      ],
+      "CD_BA_class_covered": 0.8068,
+      "CD_match_nn1": 0.9371,
+      "weighted_agr": 0.9539,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p0-d1",
+      "sample": "nat_s1.0_d1",
+      "seed": 42,
+      "ID_BA": 0.8333,
+      "ID_agr": 0.9655,
+      "CD_BA": 0.6765,
+      "CD_agr": 0.8967,
+      "CD_recA": 0.3529,
+      "CD_BA_ci95_cells": [
+        0.5962,
+        0.7593
+      ],
+      "CD_BA_class_covered": 0.6765,
+      "CD_match_nn1": 0.9484,
+      "weighted_agr": 0.9492,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p0-d2",
+      "sample": "nat_s1.0_d2",
+      "seed": 42,
+      "ID_BA": 0.9945,
+      "ID_agr": 0.9902,
+      "CD_BA": 0.8589,
+      "CD_agr": 0.9468,
+      "CD_recA": 0.7315,
+      "CD_BA_ci95_cells": [
+        0.7828,
+        0.9282
+      ],
+      "CD_BA_class_covered": 0.8589,
+      "CD_match_nn1": 0.9325,
+      "weighted_agr": 0.9869,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p5-d0",
+      "sample": "nat_s1.5_d0",
+      "seed": 42,
+      "ID_BA": 1.0,
+      "ID_agr": 1.0,
+      "CD_BA": 0.6959,
+      "CD_agr": 0.8833,
+      "CD_recA": 0.4298,
+      "CD_BA_ci95_cells": [
+        0.6189,
+        0.7719
+      ],
+      "CD_BA_class_covered": 0.6956,
+      "CD_match_nn1": 0.9079,
+      "weighted_agr": 0.9856,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p5-d0",
+      "sample": "nat_s1.5_d0",
+      "seed": 43,
+      "ID_BA": 0.8868,
+      "ID_agr": 0.9535,
+      "CD_BA": 0.7681,
+      "CD_agr": 0.9261,
+      "CD_recA": 0.5439,
+      "CD_BA_ci95_cells": [
+        0.6873,
+        0.8474
+      ],
+      "CD_BA_class_covered": 0.7712,
+      "CD_match_nn1": 0.9351,
+      "weighted_agr": 0.9679,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p5-d0",
+      "sample": "nat_s1.5_d0",
+      "seed": 44,
+      "ID_BA": 0.7667,
+      "ID_agr": 0.9457,
+      "CD_BA": 0.6579,
+      "CD_agr": 0.8988,
+      "CD_recA": 0.3158,
+      "CD_BA_ci95_cells": [
+        0.5877,
+        0.7356
+      ],
+      "CD_BA_class_covered": 0.6579,
+      "CD_match_nn1": 0.9183,
+      "weighted_agr": 0.9644,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p5-d1",
+      "sample": "nat_s1.5_d1",
+      "seed": 42,
+      "ID_BA": 1.0,
+      "ID_agr": 1.0,
+      "CD_BA": 0.6815,
+      "CD_agr": 0.8707,
+      "CD_recA": 0.4065,
+      "CD_BA_ci95_cells": [
+        0.6109,
+        0.7547
+      ],
+      "CD_BA_class_covered": 0.6812,
+      "CD_match_nn1": 0.8695,
+      "weighted_agr": 0.969,
+      "transfer_claimed": true
+    },
+    {
+      "run": "wide-nat-s1p5-d2",
+      "sample": "nat_s1.5_d2",
+      "seed": 42,
+      "ID_BA": 0.8,
+      "ID_agr": 0.9556,
+      "CD_BA": 0.8066,
+      "CD_agr": 0.9294,
+      "CD_recA": 0.6316,
+      "CD_BA_ci95_cells": [
+        0.7271,
+        0.8821
+      ],
+      "CD_BA_class_covered": 0.8059,
+      "CD_match_nn1": 0.9007,
+      "weighted_agr": 0.9742,
+      "transfer_claimed": true
+    }
+  ],
+  "samples": {
+    "nat_s1.0_d0": {
+      "zipf_s": 1.0,
+      "queried_cells": 921,
+      "n_id": 201,
+      "n_cd": 699,
+      "cd_majority_agr": 0.8455,
+      "victim_rule_acc": 1.0,
+      "nn1_cd_BA": 0.6868,
+      "tabular_cd_BA": {
+        "tree": 0.7376,
+        "forest": 0.6355,
+        "logistic": 0.5247,
+        "gbm": 0.6565
+      }
+    },
+    "nat_s1.0_d1": {
+      "zipf_s": 1.0,
+      "queried_cells": 958,
+      "n_id": 261,
+      "n_cd": 639,
+      "cd_majority_agr": 0.8404,
+      "victim_rule_acc": 1.0,
+      "nn1_cd_BA": 0.7094,
+      "tabular_cd_BA": {
+        "tree": 0.7481,
+        "forest": 0.67,
+        "logistic": 0.6068,
+        "gbm": 0.6595
+      }
+    },
+    "nat_s1.0_d2": {
+      "zipf_s": 1.0,
+      "queried_cells": 929,
+      "n_id": 204,
+      "n_cd": 696,
+      "cd_majority_agr": 0.8448,
+      "victim_rule_acc": 1.0,
+      "nn1_cd_BA": 0.6842,
+      "tabular_cd_BA": {
+        "tree": 0.7341,
+        "forest": 0.7129,
+        "logistic": 0.5683,
+        "gbm": 0.619
+      }
+    },
+    "nat_s1.5_d0": {
+      "zipf_s": 1.5,
+      "queried_cells": 562,
+      "n_id": 129,
+      "n_cd": 771,
+      "cd_majority_agr": 0.8521,
+      "victim_rule_acc": 1.0,
+      "nn1_cd_BA": 0.7163,
+      "tabular_cd_BA": {
+        "tree": 0.6895,
+        "forest": 0.5839,
+        "logistic": 0.5716,
+        "gbm": 0.6147
+      }
+    },
+    "nat_s1.5_d1": {
+      "zipf_s": 1.5,
+      "queried_cells": 514,
+      "n_id": 111,
+      "n_cd": 789,
+      "cd_majority_agr": 0.8441,
+      "victim_rule_acc": 1.0,
+      "nn1_cd_BA": 0.6735,
+      "tabular_cd_BA": {
+        "tree": 0.7313,
+        "forest": 0.5999,
+        "logistic": 0.5537,
+        "gbm": 0.6149
+      }
+    },
+    "nat_s1.5_d2": {
+      "zipf_s": 1.5,
+      "queried_cells": 566,
+      "n_id": 135,
+      "n_cd": 765,
+      "cd_majority_agr": 0.851,
+      "victim_rule_acc": 1.0,
+      "nn1_cd_BA": 0.6983,
+      "tabular_cd_BA": {
+        "tree": 0.6877,
+        "forest": 0.5787,
+        "logistic": 0.5323,
+        "gbm": 0.6402
+      }
+    }
+  }
+}

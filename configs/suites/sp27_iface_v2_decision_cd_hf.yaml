@@ -1,0 +1,73 @@
+# S&P27 P0: incremental leakage of score exposure on the combination-disjoint
+# decision split. One fixed learner (random selection, full-vocabulary KD =
+# hard-label CE when a single candidate is returned) sees only the interface;
+# Victim, pool, budget, and training recipe are identical across interfaces.
+# Strong attacks are added at scored Top-10 for reference.
+name: sp27_iface_v2_decision_cd_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+    proxy:
+      max_length: 256
+      gradient_checkpointing: true
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    fit_fraction: 1.0
+x_decision_cd: &decision_cd
+  - data.train_prompts="artifacts/tasks/decision_cd/attack_train_prompts.json"
+  - data.dev_prompts="artifacts/tasks/decision_cd/token_eval_prompts.json"
+  - task_evaluation.records="artifacts/tasks/decision_cd/task_eval.json"
+experiments:
+  - config: ../experiments/real_decision_random_kd.yaml
+    overrides: *decision_cd
+    matrix:
+      name: [cd-iface-hardlabel]
+      attack.objective: [fvccd]
+      attack.train.objective: [fvccd]
+      attack.keep_objective: [true]
+      defense.kind: [text_only]
+      oracle.top_k: [10]
+      attack.total_budget: [100, 250, 500, 1000, 2000]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_random_kd.yaml
+    overrides: *decision_cd
+    matrix:
+      name: [cd-iface-top10-ids]
+      attack.objective: [fvccd]
+      attack.train.objective: [fvccd]
+      attack.keep_objective: [true]
+      defense.kind: [ids_only]
+      oracle.top_k: [10]
+      attack.total_budget: [100, 250, 500, 1000, 2000]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_random_kd.yaml
+    overrides: *decision_cd
+    matrix:
+      name: [cd-iface-top10-scores]
+      attack.objective: [fvccd]
+      attack.train.objective: [fvccd]
+      attack.keep_objective: [true]
+      defense.kind: [none]
+      oracle.top_k: [10]
+      attack.total_budget: [100, 250, 500, 1000, 2000]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_random_kd.yaml
+    overrides: *decision_cd
+    matrix:
+      name: [cd-iface-top50-scores]
+      attack.objective: [fvccd]
+      attack.train.objective: [fvccd]
+      attack.keep_objective: [true]
+      defense.kind: [none]
+      oracle.top_k: [50]
+      attack.total_budget: [100, 250, 500, 1000, 2000]
+      seed: [42, 43, 44]

@@ -33,10 +33,10 @@ scripts/reproduce.sh smoke
 ## Reproduction ladder
 
 ```bash
-scripts/reproduce.sh prep # prompts + Alpaca/SST-2 + controlled_sft
-scripts/reproduce.sh core # development suites (synthetic victim)
-scripts/reproduce.sh claim # DSF locked + PrivateAsset + real adapters
-scripts/reproduce.sh defenses # BEAD midD + static + network + negatives
+scripts/reproduce.sh prep       # prompts + Alpaca/SST-2 + controlled_sft
+scripts/reproduce.sh core       # development suites (synthetic victim)
+scripts/reproduce.sh claim      # DSF locked + PrivateAsset + real adapters
+scripts/reproduce.sh defenses   # BEAD midD + static + network + negatives
 # or: scripts/reproduce.sh all
 ```
 
@@ -60,7 +60,7 @@ Claim suites load `artifacts/victims/controlled_sft/step-final`:
 
 ```bash
 python scripts/prepare_real_task.py --task alpaca \
- --output-dir artifacts/tasks/alpaca --train-size 3000 --eval-size 300
+  --output-dir artifacts/tasks/alpaca --train-size 3000 --eval-size 300
 python scripts/prepare_controlled_sft.py --device cuda:0
 ```
 
@@ -69,7 +69,7 @@ python scripts/prepare_controlled_sft.py --device cuda:0
 ```bash
 python -m lorasteer.cli aggregate --output-root outputs_hf
 python scripts/render_paper_artifacts.py \
- --output-root outputs_hf --figure-dir paper/generated
+  --output-root outputs_hf --figure-dir paper/generated
 ```
 
 Table ↔ suite map: [paper/experiment_map.yaml](paper/experiment_map.yaml).

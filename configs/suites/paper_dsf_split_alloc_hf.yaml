@@ -1,0 +1,26 @@
+# tab:split — DSF-ActMid shared-fit / specialist cache allocation (not SPWR).
+# Same protocol as tab:dsfbeat: probe 0, Active, controlled SFT, B=2000.
+# fit_fraction < 1 splits the collected cache: shared pairwise fit then specialists.
+name: paper_dsf_split_alloc_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+experiments:
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [dsf-split-alloc]
+      seed: [42, 43, 44]
+      attack.fit_fraction: [0.5, 0.75, 0.9]

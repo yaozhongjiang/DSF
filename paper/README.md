@@ -1,4 +1,4 @@
-# Paper mapping
+# Evaluation map
 
-`experiment_map.yaml` maps experiment suites to paper tables/figures.
-The manuscript sources are not included in this code release.
+`experiment_map.yaml` maps evaluation tables/figures to suite configs.
+This release does not ship a manuscript PDF or LaTeX source.

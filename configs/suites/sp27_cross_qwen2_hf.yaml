@@ -1,0 +1,8 @@
+# S&P27 cross-base (qwen2); the Llama-2 same-base row is sp27_core/lorasteer.
+name: sp27_cross_qwen2_hf
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/cross_l2_qwen2.yaml
+    matrix: {seed: [42, 43, 44]}
+  - config: ../experiments/same_qwen2.yaml
+    matrix: {seed: [42, 43, 44]}

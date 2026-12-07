@@ -1,0 +1,75 @@
+# S&P27 P1: is the DSF gain objective specialization, ensembling, or compute?
+# Same Active-selected 2,000-call transcript per seed; only local training differs.
+#   combined_single : one adapter trained on the summed head+mid+tail losses
+#   same_fvccd      : three experts, all with the head (KL) objective, same fusion
+#   same_pairwise   : three experts, all with the tail (pairwise) objective, same fusion
+#   pairwise-3x     : single Active+pairwise adapter with 3x the epochs (compute-matched)
+#   pairwise-rank24 : single adapter with 3x LoRA parameters (capacity-matched)
+# Evaluated on the locked controlled-SFT test split and on the private policy asset.
+name: sp27_dsf_mech_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  data:
+    prompt_pool_id: unique3000
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+x_locked: &locked
+  - model.victim.adapter_path="artifacts/victims/controlled_sft/step-final"
+  - model.victim.trainable=false
+  - model.victim.randomize_adapter=false
+  - evaluation.split="locked"
+  - evaluation.batch_size=16
+x_policy: &policy
+  - evaluation.split="dev"
+  - evaluation.batch_size=4
+  - model.victim.max_length=256
+  - model.victim.gradient_checkpointing=false
+  - model.proxy.max_length=256
+  - model.proxy.gradient_checkpointing=true
+experiments:
+  # --- locked controlled-SFT Victim (token ranking) ---
+  - config: ../experiments/method_active_pairwise.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-active-pairwise], seed: [42, 43, 44]}
+  - config: ../experiments/method_active_pairwise.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-pairwise-3x], seed: [42, 43, 44], attack.train.epochs: [9]}
+  - config: ../experiments/method_active_pairwise.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-pairwise-rank24], seed: [42, 43, 44], model.proxy.rank: [24], model.proxy.alpha: [48]}
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-dsf], seed: [42, 43, 44], attack.dual_fuse.ablation: [dsf]}
+  - config: ../experiments/method_active_dual_fuse.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-dual-rho80], seed: [42, 43, 44], attack.dual_fuse.rho: [0.8], attack.dual_fuse.fuse_mode: [fixed], attack.dual_fuse.mid_epochs: [0]}
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-combined-single], seed: [42, 43, 44], attack.dual_fuse.ablation: [combined_single]}
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-same-fvccd], seed: [42, 43, 44], attack.dual_fuse.ablation: [same_fvccd]}
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: *locked
+    matrix: {name: [mech-locked-same-pairwise], seed: [42, 43, 44], attack.dual_fuse.ablation: [same_pairwise]}
+  # --- private policy Victim (behavioral, not saturated) ---
+  - config: ../experiments/real_policy_active_pairwise.yaml
+    overrides: *policy
+    matrix: {name: [mech-policy-active-pairwise], seed: [42, 43, 44]}
+  - config: ../experiments/real_policy_active_pairwise.yaml
+    overrides: *policy
+    matrix: {name: [mech-policy-pairwise-3x], seed: [42, 43, 44], attack.train.epochs: [9]}
+  - config: ../experiments/real_policy_dsf_actmid.yaml
+    overrides: *policy
+    matrix: {name: [mech-policy-dsf], seed: [42, 43, 44], attack.dual_fuse.ablation: [dsf]}
+  - config: ../experiments/real_policy_dsf_actmid.yaml
+    overrides: *policy
+    matrix: {name: [mech-policy-combined-single], seed: [42, 43, 44], attack.dual_fuse.ablation: [combined_single]}
+  - config: ../experiments/real_policy_dsf_actmid.yaml
+    overrides: *policy
+    matrix: {name: [mech-policy-same-fvccd], seed: [42, 43, 44], attack.dual_fuse.ablation: [same_fvccd]}
+  - config: ../experiments/real_policy_dsf_actmid.yaml
+    overrides: *policy
+    matrix: {name: [mech-policy-same-pairwise], seed: [42, 43, 44], attack.dual_fuse.ablation: [same_pairwise]}

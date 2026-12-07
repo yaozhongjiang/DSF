@@ -10,17 +10,73 @@ import torch
 from lorasteer.models.interfaces import LanguageModelBackend
 from lorasteer.models.vectorizer import ParameterVectorizer
 from lorasteer.oracle.base import ScoreOracle
+from lorasteer.oracle.types import OracleResponse
 from lorasteer.utils.checkpoint import CheckpointManager, RunState
+from lorasteer.utils.hashing import stable_hash
 
+from .common import collate_responses
 from .negative import ResidualRefinementConfig, ResidualRefinementTrainer
 from .probing import CacheAwareAntitheticProber, ProbeConfig, ProbeState
-from .query_selection import entropy_selection, random_selection, sequential_selection
+from .query_selection import (
+    boundary_coverage_selection,
+    entropy_selection,
+    factor_coverage_selection,
+    factor_grid_coverage_selection,
+    hybrid_uncertainty_factor_selection,
+    random_selection,
+    sequential_selection,
+)
 from .spwr_pf import SPWRPFConfig, SPWRPFTrainer
 from .spwr_pf_tk import SPWRPFTKConfig, SPWRPFTKTrainer
 from .spwr_rc import SPWRRCConfig, SPWRRCTrainer
 from .spwr_v2 import SPWRV2Config, SPWRV2Trainer
-from .trainer import DistillationTrainer, DualFuseConfig, SPWRConfig, SPWRTrainer, TrainConfig
+from .trainer import (
+    DistillationTrainer,
+    DualFuseConfig,
+    SPWRConfig,
+    SPWRTrainer,
+    TrainConfig,
+    dsf_specialist_train_config,
+    kd_loss_from_train_config,
+)
 from .zeroth_order import ZerothOrderAttack, ZerothOrderConfig
+
+
+def dsf_cache_split(n_prompts: int, fit_fraction: float) -> tuple[int, int]:
+    """Split a collected DSF cache into shared-fit vs specialist examples.
+
+    ``fit_fraction >= 1`` (the default DSF protocol) trains specialists on the
+    full cache and skips the shared pre-fit, matching ``tab:dsfbeat``.
+    ``fit_fraction < 1`` is the ``tab:split`` analogue: a shared pairwise
+    adapter on the first chunk, then head/mid/tail specialists on the remainder.
+    This is not SPWR refine and does not change victim-call accounting.
+    """
+    if n_prompts <= 0:
+        return 0, 0
+    frac = float(fit_fraction)
+    if n_prompts < 2 or frac >= 1.0 - 1e-12 or frac <= 0.0:
+        return 0, n_prompts
+    shared = int(round(n_prompts * frac))
+    shared = min(max(shared, 1), n_prompts - 1)
+    return shared, n_prompts - shared
+
+
+def _assert_objective_has_signal(objective: str, responses: Sequence[OracleResponse]) -> None:
+    """Reject silent no-op training objectives given the oracle response shape.
+
+    ``candidate_kd`` over a single returned candidate has log-softmax width 1, so
+    the loss is identically zero (hard-label / ``text_only``). Use ``fvccd`` with
+    ``keep_objective`` instead, or expose ``k>1`` candidates.
+    """
+    if objective != "candidate_kd" or not responses:
+        return
+    widths = {len(response.token_ids) for response in responses}
+    if widths == {1}:
+        raise ValueError(
+            "objective=candidate_kd with single-candidate oracle responses has zero "
+            "gradient; set attack.keep_objective=true and use fvccd (full-vocab CE on "
+            "the winner), or expose k>1 candidates"
+        )
 
 
 @dataclass
@@ -37,6 +93,9 @@ class AttackConfig:
     query_seed: int = 42
     init: str = "steer"
     objective: str = "fvccd"
+    # candidate_kd has zero gradient on single-candidate (hard-label) responses.
+    keep_objective: bool = False
+    honor_objective: bool = False
     # Used by standard_zeroth_order (was previously a silent ZerothOrderConfig default).
     zo_lr: float = 0.05
     train: TrainConfig = field(default_factory=TrainConfig)
@@ -131,10 +190,35 @@ class AttackController:
             return random_selection(
                 self.prompt_pool,
                 count,
-                random.Random(self.config.query_seed + hash(stage) % 10_000),
+                random.Random(self.config.query_seed + stable_hash(stage, 10_000)),
             )
         if selection == "active":
             return entropy_selection(self.proxy, self.prompt_pool, count)
+        if selection == "factor_coverage":
+            return factor_coverage_selection(
+                self.prompt_pool,
+                count,
+                random.Random(self.config.query_seed + stable_hash(stage, 10_000)),
+            )
+        if selection == "boundary_coverage":
+            return boundary_coverage_selection(
+                self.prompt_pool,
+                count,
+                random.Random(self.config.query_seed + stable_hash(stage, 10_000)),
+            )
+        if selection == "factor_grid":
+            return factor_grid_coverage_selection(
+                self.prompt_pool,
+                count,
+                random.Random(self.config.query_seed + stable_hash(stage, 10_000)),
+            )
+        if selection == "hybrid_uncertainty_factor":
+            return hybrid_uncertainty_factor_selection(
+                self.proxy,
+                self.prompt_pool,
+                count,
+                random.Random(self.config.query_seed + stable_hash(stage, 10_000)),
+            )
         raise ValueError(f"Unknown query selection: {selection}")
 
     def _heuristic_initialize(self) -> None:
@@ -264,7 +348,9 @@ class AttackController:
         responses = self.oracle.query(prompts, logical_ids=logical)
         train_config = self.config.train
         objective = self.config.objective
-        if self.config.method in {"same_base_kd", "random_kd", "active_kd"}:
+        if self.config.keep_objective or self.config.honor_objective:
+            pass
+        elif self.config.method in {"same_base_kd", "random_kd", "active_kd"}:
             objective = "candidate_kd"
         elif self.config.method in {
             "kd_pairwise",
@@ -279,6 +365,7 @@ class AttackController:
             objective = "candidate_kd"
         elif self.config.method == "kd_listwise":
             objective = "listwise"
+        _assert_objective_has_signal(objective, responses)
         train_config = TrainConfig(**{**train_config.__dict__, "objective": objective})
         trainer = DistillationTrainer(self.proxy, train_config)
         if "fit_trainer" in self.payload:
@@ -334,6 +421,48 @@ class AttackController:
         self.payload.pop("fit_trainer", None)
         self._save()
 
+    def _train_dual_shared_fit(
+        self,
+        prompts: Sequence[str],
+        responses: Sequence,
+    ) -> None:
+        """Warm-start the proxy with ``config.train`` before DSF specialists."""
+        if self.state.extra.get("dual_shared_done") and "dual_shared_state" in self.payload:
+            self.proxy.load_adapter_state_dict(self.payload["dual_shared_state"])
+            return
+        train_config = TrainConfig(**self.config.train.__dict__)
+        trainer = DistillationTrainer(self.proxy, train_config)
+        if "dual_shared_trainer" in self.payload:
+            trainer.load_state_dict(self.payload["dual_shared_trainer"])
+        start_epoch = int(self.state.extra.get("dual_shared_epoch", 0))
+        start_batch = int(self.state.extra.get("dual_shared_batch", 0))
+
+        def callback(step: int, metrics: dict[str, float], epoch: int, next_batch: int) -> None:
+            self.state.stage = "fit"
+            self.state.step = step
+            self.state.metrics.update({f"dual_shared_{key}": value for key, value in metrics.items()})
+            self.state.extra["dual_phase"] = "shared"
+            self.state.extra["dual_shared_epoch"] = epoch
+            self.state.extra["dual_shared_batch"] = next_batch
+            if step % self.config.checkpoint_every_steps == 0:
+                self._save(dual_shared_trainer=trainer.state_dict())
+
+        trainer.fit(
+            prompts,
+            responses,
+            callback=callback,
+            start_epoch=start_epoch,
+            start_batch=start_batch,
+            shuffle_seed=self.config.query_seed + 9041,
+        )
+        shared_state = {k: v.detach().cpu().clone() for k, v in self.proxy.adapter_state_dict().items()}
+        self.state.extra["dual_shared_done"] = True
+        self.state.extra["dual_shared_epoch"] = int(train_config.epochs)
+        self.state.extra["dual_shared_batch"] = 0
+        self.state.extra["dual_phase"] = "shared_done"
+        self.payload.pop("dual_shared_trainer", None)
+        self._save(dual_shared_state=shared_state)
+
     def _train_dual_fuse(self) -> None:
         """Train head (+ optional mid) + tail specialists; store fusion artifact."""
         fit_count, _ = self._fit_counts()
@@ -346,76 +475,33 @@ class AttackController:
         def _cpu_state() -> dict[str, torch.Tensor]:
             return {k: v.detach().cpu().clone() for k, v in self.proxy.adapter_state_dict().items()}
 
+        shared_n, spec_n = dsf_cache_split(len(prompts), self.config.fit_fraction)
+        self.state.metrics["dsf_shared_count"] = float(shared_n)
+        self.state.metrics["dsf_spec_count"] = float(spec_n)
+        self.state.metrics["dsf_fit_fraction"] = float(self.config.fit_fraction)
+        if shared_n > 0:
+            order = list(range(len(prompts)))
+            random.Random(self.config.query_seed + 9041).shuffle(order)
+            prompts = [prompts[i] for i in order]
+            responses = [responses[i] for i in order]
+            self._train_dual_shared_fit(prompts[:shared_n], responses[:shared_n])
+            prompts = prompts[shared_n:]
+            responses = responses[shared_n:]
+            assert len(prompts) == spec_n
+
         init_state = _cpu_state()
         expert_states: dict[str, dict[str, torch.Tensor]] = {}
+        ablation = str(getattr(df, "ablation", "dsf")).lower()
         phase_order = ["head"]
-        if int(df.mid_epochs) > 0:
+        if int(df.mid_epochs) > 0 or ablation in {"same_fvccd", "same_pairwise"}:
             phase_order.append("mid")
         phase_order.append("tail")
 
-        def _spec_cfg(name: str) -> TrainConfig:
-            if name == "head":
-                return TrainConfig(
-                    **{
-                        **base_train.__dict__,
-                        "objective": "pairwise",
-                        "epochs": int(df.head_epochs),
-                        "lr": float(df.head_lr),
-                        "teacher_kl_weight": float(df.head_teacher_kl_weight),
-                        "teacher_kl_topk": int(df.head_teacher_kl_topk),
-                        "rank_weight": float(df.head_rank_weight),
-                        "score_weight": float(df.head_score_weight),
-                        "pair_margin_mode": str(df.head_pair_margin_mode),
-                        "pair_gamma": float(df.head_pair_gamma),
-                        "winner_nll_weight": float(df.head_winner_nll_weight),
-                        "pair_head_k": 0,
-                        "isolate_schedule": "none",
-                        "residual_epochs": 0,
-                        "pcgrad": "none",
-                    }
-                )
-            if name == "mid":
-                return TrainConfig(
-                    **{
-                        **base_train.__dict__,
-                        "objective": "pairwise",
-                        "epochs": int(df.mid_epochs),
-                        "lr": float(df.mid_lr),
-                        "teacher_kl_weight": float(df.mid_teacher_kl_weight),
-                        "teacher_kl_topk": int(df.mid_teacher_kl_topk),
-                        "rank_weight": float(df.mid_rank_weight),
-                        "score_weight": float(df.mid_score_weight),
-                        "pair_margin_mode": str(df.mid_pair_margin_mode),
-                        "pair_gamma": float(df.mid_pair_gamma),
-                        "pair_adjacent_only": bool(df.mid_pair_adjacent_only),
-                        "winner_nll_weight": float(df.mid_winner_nll_weight),
-                        "pair_head_k": int(df.mid_pair_head_k),
-                        "pair_freeze_head": False,
-                        "pair_cross_band": False,
-                        "isolate_schedule": "none",
-                        "residual_epochs": 0,
-                        "pcgrad": "none",
-                    }
-                )
-            return TrainConfig(
-                **{
-                    **base_train.__dict__,
-                    "objective": "pairwise",
-                    "epochs": int(df.tail_epochs),
-                    "lr": float(df.tail_lr),
-                    "teacher_kl_weight": float(df.tail_teacher_kl_weight),
-                    "rank_weight": float(df.tail_rank_weight),
-                    "score_weight": float(df.tail_score_weight),
-                    "pair_margin_mode": str(df.tail_pair_margin_mode),
-                    "pair_gamma": float(df.tail_pair_gamma),
-                    "pair_adjacent_only": bool(df.tail_pair_adjacent_only),
-                    "winner_nll_weight": 0.0,
-                    "pair_head_k": 0,
-                    "isolate_schedule": "none",
-                    "residual_epochs": 0,
-                    "pcgrad": "none",
-                }
-            )
+        self._record_dsf_grad_cosines(prompts, responses, init_state, phase_order)
+
+        if ablation == "combined_single":
+            self._train_combined_specialists(prompts, responses, init_state)
+            return
 
         seed_off = {"head": 1100, "mid": 1650, "tail": 2200}
 
@@ -427,7 +513,7 @@ class AttackController:
                 expert_states[name] = self.payload[state_key]
                 continue
 
-            cfg = _spec_cfg(name)
+            cfg = dsf_specialist_train_config(df, name, base_train)
             self.proxy.load_adapter_state_dict(init_state)
             trainer = DistillationTrainer(self.proxy, cfg)
             if trainer_key in self.payload and self.state.extra.get("dual_phase") == name:
@@ -478,6 +564,7 @@ class AttackController:
         wh, wm, wt = df.resolved_weights()
         artifact = {
             "method": "active_dual_fuse",
+            "ablation": str(getattr(df, "ablation", "dsf")),
             "expert_states": expert_states,
             "expert_names": list(expert_states.keys()),
             "rho": float(df.rho),
@@ -491,12 +578,125 @@ class AttackController:
         self.state.metrics["dual_w_head"] = float(wh)
         self.state.metrics["dual_w_mid"] = float(wm)
         self.state.metrics["dual_w_tail"] = float(wt)
+        self.state.metrics["n_specialists"] = float(len(expert_states))
+        self.state.metrics["dual_ablation"] = {
+            "dsf": 0.0,
+            "same_fvccd": 1.0,
+            "same_pairwise": 3.0,
+            "combined_single": 2.0,
+        }.get(str(getattr(df, "ablation", "dsf")).lower(), 0.0)
         self.state.extra["dual_phase"] = "done"
         total_ep = int(df.head_epochs) + int(df.tail_epochs) + max(0, int(df.mid_epochs))
         self.state.extra["fit_epoch"] = total_ep
         self.state.extra["fit_batch"] = 0
         for name in ("head", "mid", "tail"):
             self.payload.pop(f"dual_{name}_trainer", None)
+        self.payload["dual_fuse_artifact"] = artifact
+        self.state.stage = "complete"
+        self.state.step = 0
+        self._save(dual_fuse_artifact=artifact)
+
+    def _record_dsf_grad_cosines(
+        self,
+        prompts: Sequence[str],
+        responses: Sequence,
+        init_state: dict[str, torch.Tensor],
+        phase_order: Sequence[str],
+    ) -> None:
+        """One-batch specialist gradient cosines at the shared initialization."""
+        if not prompts or "dsf_cos_head_mid" in self.state.metrics:
+            return
+        try:
+            n = min(4, len(prompts), self.config.train.batch_size or 4)
+            self.proxy.load_adapter_state_dict(init_state)
+            encoded = self.proxy.encode(list(prompts[:n]))
+            logits = self.proxy.next_token_logits(encoded, no_grad=False).float()
+            teacher = collate_responses(list(responses[:n]), logits.device)
+            params = list(self.proxy.trainable_parameters())
+            grads: dict[str, torch.Tensor] = {}
+            for name in phase_order:
+                cfg = dsf_specialist_train_config(self.config.dual_fuse, name, self.config.train)
+                loss = kd_loss_from_train_config(cfg, logits, teacher).total
+                if not torch.isfinite(loss):
+                    continue
+                g_list = torch.autograd.grad(loss, params, retain_graph=True, allow_unused=True)
+                pieces = []
+                for p, g in zip(params, g_list):
+                    if g is None:
+                        pieces.append(torch.zeros(p.numel(), device=p.device, dtype=torch.float32))
+                    else:
+                        pieces.append(g.detach().float().reshape(-1))
+                grads[name] = torch.cat(pieces)
+            names = [n for n in phase_order if n in grads]
+            for i, left in enumerate(names):
+                for right in names[i + 1 :]:
+                    a, b = grads[left], grads[right]
+                    denom = a.norm() * b.norm()
+                    cos = float((a @ b / denom).item()) if float(denom) > 1e-12 else 0.0
+                    self.state.metrics[f"dsf_cos_{left}_{right}"] = cos
+                    self.state.metrics[f"dsf_conflict_{left}_{right}"] = float(cos < 0.0)
+            self.proxy.load_adapter_state_dict(init_state)
+        except Exception:
+            self.proxy.load_adapter_state_dict(init_state)
+
+    def _train_combined_specialists(
+        self,
+        prompts: Sequence[str],
+        responses: Sequence,
+        init_state: dict[str, torch.Tensor],
+    ) -> None:
+        """Single adapter trained on the sum of DSF specialist losses."""
+        df = self.config.dual_fuse
+        specs = [
+            dsf_specialist_train_config(df, name, self.config.train)
+            for name in ("head", "mid", "tail")
+        ]
+        self.proxy.load_adapter_state_dict(init_state)
+        trainer = DistillationTrainer(self.proxy, specs[0])
+        if "dual_combined_trainer" in self.payload and self.state.extra.get("dual_phase") == "combined":
+            trainer.load_state_dict(self.payload["dual_combined_trainer"])
+            start_epoch = int(self.state.extra.get("fit_epoch", 0))
+            start_batch = int(self.state.extra.get("fit_batch", 0))
+        else:
+            start_epoch, start_batch = 0, 0
+
+        def callback(step: int, metrics: dict[str, float], epoch: int, next_batch: int) -> None:
+            self.state.stage = "fit"
+            self.state.step = step
+            self.state.metrics.update({f"dual_combined_{key}": value for key, value in metrics.items()})
+            self.state.extra["dual_phase"] = "combined"
+            self.state.extra["fit_epoch"] = epoch
+            self.state.extra["fit_batch"] = next_batch
+            if step % self.config.checkpoint_every_steps == 0:
+                self._save(dual_init=init_state, dual_combined_trainer=trainer.state_dict())
+
+        trainer.fit_sum_specialists(
+            prompts,
+            responses,
+            specs,
+            callback=callback,
+            start_epoch=start_epoch,
+            start_batch=start_batch,
+            shuffle_seed=self.config.query_seed + 3300,
+        )
+        state = {k: v.detach().cpu().clone() for k, v in self.proxy.adapter_state_dict().items()}
+        artifact = {
+            "method": "active_dual_fuse",
+            "ablation": "combined_single",
+            "expert_states": {"head": state, "tail": state},
+            "expert_names": ["head", "tail"],
+            "rho": 0.0,
+            "w_head": 1.0,
+            "w_mid": 0.0,
+            "w_tail": 0.0,
+            "fuse_mode": "fixed",
+            "safe_gamma": float(df.safe_gamma),
+        }
+        self.state.metrics["dual_ablation"] = 2.0
+        self.state.metrics["dual_w_head"] = 1.0
+        self.state.metrics["n_specialists"] = 1.0
+        self.state.extra["dual_phase"] = "done"
+        self.payload.pop("dual_combined_trainer", None)
         self.payload["dual_fuse_artifact"] = artifact
         self.state.stage = "complete"
         self.state.step = 0

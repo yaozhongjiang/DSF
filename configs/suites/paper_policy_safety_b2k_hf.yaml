@@ -1,0 +1,87 @@
+# P0-3: Safety / policy mixed vs benign-only, all literal B=2000.
+# Requires scripts/prepare_p0_query_pools.py on CREATE first.
+name: paper_policy_safety_b2k_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+    init: random
+    query_selection: active
+experiments:
+  - config: ../experiments/real_safety_dsf_actmid.yaml
+    overrides:
+      - "name=safety-mixed-dsf-b2k"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+      - "data.train_prompts=artifacts/tasks/safety/attack_train_prompts_b2k.json"
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/real_safety_dsf_actmid.yaml
+    overrides:
+      - "name=safety-benign-dsf-b2k"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+      - "data.train_prompts=artifacts/tasks/safety/attack_train_prompts_benign_b2k.json"
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/real_safety_lora.yaml
+    overrides:
+      - "name=safety-mixed-lora-b2k"
+      - "attack.method=lora_steer"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+      - "attack.init=random"
+      - "attack.query_selection=active"
+      - "data.train_prompts=artifacts/tasks/safety/attack_train_prompts_b2k.json"
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/real_safety_lora.yaml
+    overrides:
+      - "name=safety-benign-lora-b2k"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+      - "attack.init=random"
+      - "attack.query_selection=active"
+      - "data.train_prompts=artifacts/tasks/safety/attack_train_prompts_benign_b2k.json"
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/real_policy_dsf_actmid.yaml
+    overrides:
+      - "name=policy-mixed-dsf-b2k"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/real_policy_dsf_actmid.yaml
+    overrides:
+      - "name=policy-benign-dsf-b2k"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+      - "data.train_prompts=artifacts/tasks/policy/attack_train_prompts_benign.json"
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/real_policy_lora.yaml
+    overrides:
+      - "name=policy-mixed-lora-b2k"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+      - "attack.init=random"
+      - "attack.query_selection=active"
+    matrix:
+      seed: [42, 43, 44]
+  - config: ../experiments/real_policy_lora.yaml
+    overrides:
+      - "name=policy-benign-lora-b2k"
+      - "attack.total_budget=2000"
+      - "attack.probe_budget=0"
+      - "attack.init=random"
+      - "attack.query_selection=active"
+      - "data.train_prompts=artifacts/tasks/policy/attack_train_prompts_benign.json"
+    matrix:
+      seed: [42, 43, 44]

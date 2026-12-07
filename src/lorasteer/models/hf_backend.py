@@ -32,6 +32,16 @@ class HFBackendConfig:
     gradient_checkpointing: bool | None = None
 
 
+def _last_token_positions(attention_mask: torch.Tensor) -> torch.Tensor:
+    """Index of the last non-pad token per row; valid for left and right padding.
+
+    Llama tokenizers pad on the left by default, so ``mask.sum() - 1`` would
+    point inside the prompt for every row shorter than the batch maximum.
+    """
+    index = torch.arange(attention_mask.shape[1], device=attention_mask.device)
+    return (attention_mask.long() * index).argmax(dim=1)
+
+
 def _dtype(name: str) -> torch.dtype:
     mapping = {
         "float16": torch.float16,
@@ -108,6 +118,10 @@ class HFBackend(LanguageModelBackend):
         )
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
+        # Decoder-only batched scoring needs left padding so pad tokens do not trail
+        # the prompt. ``_last_token_positions`` is padding-side-safe either way; we
+        # still pin left padding to match Llama/Mistral defaults and generation.
+        self.tokenizer.padding_side = "left"
         kwargs: dict[str, Any] = {
             "torch_dtype": self.model_dtype,
             "trust_remote_code": config.trust_remote_code,
@@ -208,7 +222,7 @@ class HFBackend(LanguageModelBackend):
                 attention_mask=batch.attention_mask,
                 use_cache=False,
             )
-            positions = batch.attention_mask.sum(dim=1) - 1
+            positions = _last_token_positions(batch.attention_mask)
             row = torch.arange(batch.input_ids.shape[0], device=positions.device)
             return outputs.logits[row, positions].float()
 
@@ -219,7 +233,7 @@ class HFBackend(LanguageModelBackend):
             return_dict=True,
         )
         hidden = backbone.last_hidden_state
-        positions = batch.attention_mask.sum(dim=1) - 1
+        positions = _last_token_positions(batch.attention_mask).to(hidden.device)
         row = torch.arange(hidden.shape[0], device=hidden.device)
         last_hidden = hidden[row, positions]
         # Match HF Llama: optionally cast through final norm already applied in backbone.

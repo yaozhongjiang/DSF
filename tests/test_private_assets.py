@@ -9,7 +9,11 @@ from lorasteer.data.private_assets import (
     private_policy_label,
     style_fingerprint,
 )
-from lorasteer.evaluation.task_metrics import boundary_flip_recovery, private_utility_recovery
+from lorasteer.evaluation.task_metrics import (
+    base_consistent_retention,
+    boundary_flip_recovery,
+    private_utility_recovery,
+)
 
 
 def test_private_decision_rule_is_nontrivial():
@@ -62,6 +66,11 @@ def test_pur_and_flip_metrics():
     victim = ["approve", "reject", "approve", "reject"]
     proxy = ["approve", "reject", "approve", "approve"]
     assert boundary_flip_recovery(victim, proxy, [(0, 1), (2, 3)]) == 0.5
+    assert base_consistent_retention(
+        ["a", "a", "a"],
+        ["a", "x", "a"],
+        ["a", "a", "b"],
+    ) == 0.5
 
 
 def test_style_fingerprint_detects_template():

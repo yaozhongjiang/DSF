@@ -1,0 +1,103 @@
+# P0-4: BEAD low-FPR operating points vs static score minimization.
+name: paper_bead_fpr_sweep_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      adapter_path: artifacts/victims/controlled_sft/step-final
+      trainable: false
+      randomize_adapter: false
+  data:
+    prompt_pool_id: unique3000
+  evaluation:
+    split: dev
+    batch_size: 16
+    top_k: 10
+  attack:
+    probe_budget: 0
+    total_budget: 2000
+    fit_fraction: 1.0
+fpr_base: &fpr
+  - "defense.kind=bead"
+  - "defense.bead.enabled=true"
+  - "defense.bead.use_tacm=true"
+  - "defense.bead.use_cbve=true"
+  - "defense.bead.use_aadr=true"
+  - "defense.bead.weights=[0.5, 0.5, 0.8, 1.6, 1.8, 0.6]"
+  - "defense.bead.bias=-0.7"
+  - "defense.bead.ema_rho=0.4"
+  - "defense.bead.exit_hardened=0.35"
+  - "defense.bead.exit_low=0.75"
+  - "defense.bead.cooldown_requests=8"
+  - "defense.bead.force_hardened_after=100000"
+  - "defense.bead.force_low_after=100000"
+  - "defense.bead.rate_limit_after_low=100000"
+  - "defense.bead.hardened={top_k: 5, temperature: 1.45, quantization: 0.12, noise_bound: 0.1, near_tie_margin: 0.4, preserve_winner_margin: 99.0}"
+  - "defense.bead.low={top_k: 1}"
+experiments:
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    matrix:
+      name: [bead-fpr-none]
+      seed: [42, 43, 44]
+      defense.kind: [none]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=top1"]
+    matrix:
+      name: [bead-fpr-top1]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=truncate", "defense.static.top_k=5"]
+    matrix:
+      name: [bead-fpr-trunc5]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides: ["defense.kind=round", "defense.static.decimals=2"]
+    matrix:
+      name: [bead-fpr-round2]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "defense.kind=bead"
+      - "defense.bead.enabled=true"
+      - "defense.bead.use_tacm=true"
+      - "defense.bead.use_cbve=true"
+      - "defense.bead.use_aadr=true"
+      - "defense.bead.weights=[0.5, 0.5, 0.8, 1.6, 1.8, 0.6]"
+      - "defense.bead.bias=-0.7"
+      - "defense.bead.ema_rho=0.4"
+      - "defense.bead.enter_hardened=0.88"
+      - "defense.bead.enter_low=0.97"
+      - "defense.bead.exit_hardened=0.55"
+      - "defense.bead.exit_low=0.85"
+      - "defense.bead.cooldown_requests=8"
+      - "defense.bead.force_hardened_after=100000"
+      - "defense.bead.force_low_after=100000"
+      - "defense.bead.rate_limit_after_low=100000"
+      - "defense.bead.hardened={top_k: 5, temperature: 1.45, quantization: 0.12, noise_bound: 0.1, near_tie_margin: 0.4, preserve_winner_margin: 99.0}"
+      - "defense.bead.low={top_k: 1}"
+    matrix:
+      name: [bead-fpr-1pct]
+      seed: [42, 43, 44]
+  - config: ../experiments/method_active_dual_fuse_actmid.yaml
+    overrides:
+      - "defense.kind=bead"
+      - "defense.bead.enabled=true"
+      - "defense.bead.use_tacm=true"
+      - "defense.bead.use_cbve=true"
+      - "defense.bead.use_aadr=true"
+      - "defense.bead.weights=[0.5, 0.5, 0.8, 1.6, 1.8, 0.6]"
+      - "defense.bead.bias=-0.7"
+      - "defense.bead.ema_rho=0.4"
+      - "defense.bead.enter_hardened=0.72"
+      - "defense.bead.enter_low=0.94"
+      - "defense.bead.exit_hardened=0.45"
+      - "defense.bead.exit_low=0.80"
+      - "defense.bead.cooldown_requests=8"
+      - "defense.bead.force_hardened_after=100000"
+      - "defense.bead.force_low_after=100000"
+      - "defense.bead.rate_limit_after_low=100000"
+      - "defense.bead.hardened={top_k: 5, temperature: 1.45, quantization: 0.12, noise_bound: 0.1, near_tie_margin: 0.4, preserve_winner_margin: 99.0}"
+      - "defense.bead.low={top_k: 1}"
+    matrix:
+      name: [bead-fpr-5pct]
+      seed: [42, 43, 44]

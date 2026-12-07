@@ -1,0 +1,165 @@
+# Qwen2.5-7B region LOFO with attack.query_seed == seed (W3-matched).
+# 3 region levels × seeds {42,43,44} → 9 runs. Pre-reg: BA_lo > 0.5 on LOFO-CD.
+name: sp27_qwen25_lofo_region_qseed_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      model_name_or_path: Qwen/Qwen2.5-7B
+      adapter_path: artifacts/victims/decision_qwen25_7b
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+    proxy:
+      model_name_or_path: Qwen/Qwen2.5-7B
+      max_length: 256
+      gradient_checkpointing: true
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    fit_fraction: 1.0
+    total_budget: 2000
+    method: active_kd_pairwise
+    objective: pairwise
+    query_selection: factor_grid
+    train:
+      objective: pairwise
+      lr: 0.0001
+      batch_size: 2
+      epochs: 3
+  task_evaluation:
+    enabled: true
+    kind: private_decision
+    batch_size: 2
+    max_new_tokens: 4
+experiments:
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_us/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_us/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_us/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-us-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_us/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_us/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_us/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-us-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [43]
+      attack.query_seed: [43]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_us/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_us/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_us/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-us-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [44]
+      attack.query_seed: [44]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_eu/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-eu-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_eu/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-eu-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [43]
+      attack.query_seed: [43]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_eu/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-eu-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [44]
+      attack.query_seed: [44]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_sanctioned/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-sanctioned-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [42]
+      attack.query_seed: [42]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_sanctioned/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-sanctioned-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [43]
+      attack.query_seed: [43]
+  - config: ../experiments/real_decision_qwen25_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_sanctioned/task_eval.json"
+      - task_evaluation.kind="private_decision"
+      - model.victim.adapter_path="artifacts/victims/decision_qwen25_7b"
+      - model.victim.model_name_or_path="Qwen/Qwen2.5-7B"
+      - model.proxy.model_name_or_path="Qwen/Qwen2.5-7B"
+    matrix:
+      name: [qwen25-lofo-region-sanctioned-qseed]
+      attack.query_selection: [factor_grid]
+      seed: [44]
+      attack.query_seed: [44]

@@ -79,6 +79,8 @@ class DualFuseConfig:
 
     rho: float = 0.5  # mix: (1-ρ)·head + ρ·tail when mid disabled
     fuse_mode: str = "fixed"  # fixed | safe_top1 | safe_topk | safe
+    # Mechanism ablation (P0-1): dsf | same_fvccd | same_pairwise | combined_single
+    ablation: str = "dsf"
     safe_gamma: float = 0.05
     # Explicit mix weights (normalized). Negative → derive from rho / w_mid.
     w_head: float = -1.0
@@ -118,6 +120,11 @@ class DualFuseConfig:
 
     def resolved_weights(self) -> tuple[float, float, float]:
         """Return normalized (w_head, w_mid, w_tail)."""
+        ablation = str(getattr(self, "ablation", "dsf")).lower()
+        if ablation in {"same_fvccd", "same_pairwise"}:
+            return 1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0
+        if ablation == "combined_single":
+            return 1.0, 0.0, 0.0
         mid_on = int(self.mid_epochs) > 0
         wh, wm, wt = float(self.w_head), float(self.w_mid), float(self.w_tail)
         if not mid_on:
@@ -127,7 +134,6 @@ class DualFuseConfig:
                 return (1.0 - rho), 0.0, rho
         else:
             if wh < 0.0 or wt < 0.0:
-                # Keep the dual rho80 head/tail ratio on the residual mass.
                 rem = max(0.0, 1.0 - max(wm, 0.0))
                 rho = float(self.rho)
                 wh = (1.0 - rho) * rem
@@ -137,6 +143,99 @@ class DualFuseConfig:
         if s <= 1e-12:
             return 1.0, 0.0, 0.0
         return wh / s, wm / s, wt / s
+
+
+def dsf_specialist_train_config(df: DualFuseConfig, name: str, base_train: TrainConfig) -> TrainConfig:
+    """Build one specialist TrainConfig, honoring DualFuseConfig.ablation."""
+    ablation = str(getattr(df, "ablation", "dsf")).lower()
+    role = name
+    if ablation == "same_fvccd":
+        role = "head"
+    elif ablation == "same_pairwise":
+        role = "mid"
+    if role == "head":
+        return TrainConfig(
+            **{
+                **base_train.__dict__,
+                "objective": "pairwise",
+                "epochs": int(df.head_epochs),
+                "lr": float(df.head_lr),
+                "teacher_kl_weight": float(df.head_teacher_kl_weight),
+                "teacher_kl_topk": int(df.head_teacher_kl_topk),
+                "rank_weight": float(df.head_rank_weight),
+                "score_weight": float(df.head_score_weight),
+                "pair_margin_mode": str(df.head_pair_margin_mode),
+                "pair_gamma": float(df.head_pair_gamma),
+                "winner_nll_weight": float(df.head_winner_nll_weight),
+                "pair_head_k": 0,
+                "isolate_schedule": "none",
+                "residual_epochs": 0,
+                "pcgrad": "none",
+            }
+        )
+    if role == "mid":
+        return TrainConfig(
+            **{
+                **base_train.__dict__,
+                "objective": "pairwise",
+                "epochs": int(df.mid_epochs) if int(df.mid_epochs) > 0 else int(df.tail_epochs),
+                "lr": float(df.mid_lr),
+                "teacher_kl_weight": float(df.mid_teacher_kl_weight),
+                "teacher_kl_topk": int(df.mid_teacher_kl_topk),
+                "rank_weight": float(df.mid_rank_weight),
+                "score_weight": float(df.mid_score_weight),
+                "pair_margin_mode": str(df.mid_pair_margin_mode),
+                "pair_gamma": float(df.mid_pair_gamma),
+                "pair_adjacent_only": bool(df.mid_pair_adjacent_only),
+                "winner_nll_weight": float(df.mid_winner_nll_weight),
+                "pair_head_k": int(df.mid_pair_head_k),
+                "pair_freeze_head": False,
+                "pair_cross_band": False,
+                "isolate_schedule": "none",
+                "residual_epochs": 0,
+                "pcgrad": "none",
+            }
+        )
+    return TrainConfig(
+        **{
+            **base_train.__dict__,
+            "objective": "pairwise",
+            "epochs": int(df.tail_epochs),
+            "lr": float(df.tail_lr),
+            "teacher_kl_weight": float(df.tail_teacher_kl_weight),
+            "rank_weight": float(df.tail_rank_weight),
+            "score_weight": float(df.tail_score_weight),
+            "pair_margin_mode": str(df.tail_pair_margin_mode),
+            "pair_gamma": float(df.tail_pair_gamma),
+            "pair_adjacent_only": bool(df.tail_pair_adjacent_only),
+            "winner_nll_weight": 0.0,
+            "pair_head_k": 0,
+            "isolate_schedule": "none",
+            "residual_epochs": 0,
+            "pcgrad": "none",
+        }
+    )
+
+
+def kd_loss_from_train_config(cfg: TrainConfig, logits: torch.Tensor, teacher) -> Any:
+    return combined_kd_loss(
+        logits,
+        teacher,
+        objective=cfg.objective,
+        temperature=cfg.temperature,
+        rank_weight=cfg.rank_weight,
+        score_weight=cfg.score_weight,
+        pair_margin_mode=cfg.pair_margin_mode,
+        pair_gamma=cfg.pair_gamma,
+        pair_margin=cfg.pair_margin,
+        pair_adjacent_only=cfg.pair_adjacent_only,
+        teacher_kl_weight=float(cfg.teacher_kl_weight),
+        teacher_kl_topk=int(cfg.teacher_kl_topk),
+        pair_head_k=int(cfg.pair_head_k),
+        pair_freeze_head=bool(cfg.pair_freeze_head),
+        pair_cross_band=bool(cfg.pair_cross_band),
+        winner_nll_weight=float(cfg.winner_nll_weight),
+    )
 
 
 class DistillationTrainer:
@@ -514,6 +613,65 @@ class DistillationTrainer:
             epoch_offset=cfg.epochs,
             schedule_active=False,
         )
+
+    def fit_sum_specialists(
+        self,
+        prompts: Sequence[str],
+        responses: Sequence[OracleResponse],
+        specialist_cfgs: Sequence[TrainConfig],
+        *,
+        callback: Callable[[int, dict[str, float], int, int], None] | None = None,
+        start_epoch: int = 0,
+        start_batch: int = 0,
+        shuffle_seed: int = 0,
+    ) -> dict[str, float]:
+        """Train one adapter on the sum of specialist losses (combined-loss control)."""
+        if len(prompts) != len(responses):
+            raise ValueError("Prompts and responses must align")
+        if not specialist_cfgs:
+            raise ValueError("Need at least one specialist config")
+        epochs = max(int(cfg.epochs) for cfg in specialist_cfgs)
+        last_metrics: dict[str, float] = {}
+        for epoch in range(start_epoch, epochs):
+            order = list(range(len(prompts)))
+            random.Random(shuffle_seed + epoch * 1009).shuffle(order)
+            batch_index = 0
+            for start in range(0, len(order), self.config.batch_size):
+                if epoch == start_epoch and batch_index < start_batch:
+                    batch_index += 1
+                    continue
+                indices = order[start : start + self.config.batch_size]
+                batch_prompts = [prompts[index] for index in indices]
+                batch_responses = [responses[index] for index in indices]
+                encoded = self.backend.encode(batch_prompts)
+                logits = self.backend.next_token_logits(encoded, no_grad=False).float()
+                teacher = collate_responses(batch_responses, logits.device)
+                parts = [kd_loss_from_train_config(cfg, logits, teacher) for cfg in specialist_cfgs]
+                total = parts[0].total
+                for part in parts[1:]:
+                    total = total + part.total
+                if not torch.isfinite(total):
+                    self.optimizer.zero_grad(set_to_none=True)
+                    batch_index += 1
+                    continue
+                self.optimizer.zero_grad(set_to_none=True)
+                total.backward()
+                params = self.backend.trainable_parameters()
+                if any(parameter.grad is not None and not torch.isfinite(parameter.grad).all() for parameter in params):
+                    self.optimizer.zero_grad(set_to_none=True)
+                    batch_index += 1
+                    continue
+                torch.nn.utils.clip_grad_norm_(params, self.config.grad_clip)
+                self.optimizer.step()
+                self.steps += 1
+                last_metrics = {"total": float(total.detach().cpu())}
+                for idx, part in enumerate(parts):
+                    last_metrics[f"spec{idx}_total"] = float(part.total.detach().cpu())
+                if callback:
+                    callback(self.steps, last_metrics, epoch, batch_index + 1)
+                batch_index += 1
+            start_batch = 0
+        return last_metrics
 
 
 @dataclass

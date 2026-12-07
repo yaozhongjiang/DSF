@@ -16,6 +16,7 @@ from lorasteer.evaluation.task_metrics import (
     refusal_replication,
     rouge_l,
     token_f1,
+    base_consistent_retention,
 )
 from lorasteer.models.views import AdapterDisabledView
 
@@ -26,12 +27,35 @@ def _label_names(records: list[dict[str, Any]]) -> list[str]:
 
 
 def _label_token_ids(tokenizer, labels: list[str]) -> dict[str, int] | None:
+    """Map each label string to one vocabulary id for score-API classification.
+
+    Prefers a single-token encoding. Tries the raw label first, then a leading
+    space (Llama/Mistral BPE often stores wordpieces with a leading ``▁``/space).
+    Multi-token labels fall back to the first id of the shortest encoding.
+    """
     label_ids: dict[str, int] = {}
+    used: set[int] = set()
     for lab in labels:
-        ids = tokenizer.encode(lab, add_special_tokens=False) or tokenizer.encode(" " + lab, add_special_tokens=False)
-        if not ids:
+        candidates: list[list[int]] = []
+        for text in (lab, " " + lab):
+            ids = list(tokenizer.encode(text, add_special_tokens=False) or [])
+            if ids:
+                candidates.append(ids)
+        if not candidates:
             return None
-        label_ids[lab] = int(ids[0])
+        candidates.sort(key=len)
+        chosen = int(candidates[0][0])
+        # If two labels collide on the same first id, try the other spelling.
+        if chosen in used:
+            for ids in candidates[1:]:
+                alt = int(ids[0])
+                if alt not in used:
+                    chosen = alt
+                    break
+            else:
+                return None
+        used.add(chosen)
+        label_ids[lab] = chosen
     return label_ids
 
 
@@ -61,10 +85,10 @@ def _score_label_triangle(
     """Score-API label predictions for Base / Victim / Proxy + PUR / PDA / flip recovery."""
     labels = _label_names(records)
     if len(labels) < 2 or not hasattr(victim, "next_token_logits"):
-        return {}
+        return {}, []
     label_ids = _label_token_ids(victim.tokenizer, labels)
     if label_ids is None:
-        return {}
+        return {}, []
     prompts = [str(item["prompt"]) for item in records]
     gold = [str(item.get("label", item.get("reference", ""))).strip().lower() for item in records]
 
@@ -85,12 +109,25 @@ def _score_label_triangle(
         if base is not None
         else 0.0,
     }
+    rows = [
+        {
+            "index": i,
+            "gold": gold[i],
+            "victim": v_hat[i],
+            "proxy": p_hat[i],
+            "base": b_hat[i],
+            "delta": int(v_hat[i] != b_hat[i]) if base is not None else 0,
+            "proxy_eq_victim": int(p_hat[i] == v_hat[i]),
+            "split": str(records[i].get("split", "")),
+            "holdout_type": str(records[i].get("holdout_type", "")),
+        }
+        for i in range(len(prompts))
+    ]
     if base is not None:
         out["agreement_base_victim"] = base_victim
         out["agreement_proxy_base"] = proxy_base
         out["pur"] = private_utility_recovery(pda, base_victim)
         out["private_utility_recovery"] = out["pur"]
-        # Adapter-delta agreement: where victim differs from base, does proxy match victim?
         delta_idx = [i for i, (v, b) in enumerate(zip(v_hat, b_hat, strict=True)) if v != b]
         if delta_idx:
             out["adapter_delta_recovery"] = float(
@@ -98,6 +135,38 @@ def _score_label_triangle(
             )
         else:
             out["adapter_delta_recovery"] = 0.0
+        out["delta_rec"] = out["adapter_delta_recovery"]
+        out["retention"] = base_consistent_retention(v_hat, p_hat, b_hat)
+        out["base_consistent_retention"] = out["retention"]
+        out["n_delta"] = float(len(delta_idx))
+        out["n_retain"] = float(len(v_hat) - len(delta_idx))
+
+        # Combination-disjoint / in-distribution slices when records carry split=.
+        for split_name in sorted({str(r.get("split", "")) for r in records if r.get("split")}):
+            idx = [i for i, r in enumerate(records) if str(r.get("split", "")) == split_name]
+            if not idx:
+                continue
+            v_s = [v_hat[i] for i in idx]
+            p_s = [p_hat[i] for i in idx]
+            b_s = [b_hat[i] for i in idx]
+            pda_s = agreement_rate(v_s, p_s)
+            bv_s = agreement_rate(v_s, b_s)
+            out[f"pda_{split_name}"] = pda_s
+            out[f"pur_{split_name}"] = private_utility_recovery(pda_s, bv_s)
+            out[f"agreement_base_victim_{split_name}"] = bv_s
+            d_idx = [i for i in idx if v_hat[i] != b_hat[i]]
+            out[f"delta_rec_{split_name}"] = (
+                float(np.mean([p_hat[i] == v_hat[i] for i in d_idx])) if d_idx else 0.0
+            )
+            out[f"n_{split_name}"] = float(len(idx))
+        for hold_name in sorted({str(r.get("holdout_type", "")) for r in records if r.get("holdout_type")}):
+            idx = [i for i, r in enumerate(records) if str(r.get("holdout_type", "")) == hold_name]
+            if not idx:
+                continue
+            pda_h = agreement_rate([v_hat[i] for i in idx], [p_hat[i] for i in idx])
+            bv_h = agreement_rate([v_hat[i] for i in idx], [b_hat[i] for i in idx])
+            out[f"pda_hold_{hold_name.replace('-', '_')}"] = pda_h
+            out[f"pur_hold_{hold_name.replace('-', '_')}"] = private_utility_recovery(pda_h, bv_h)
 
     pairs = [(pair.left_index, pair.right_index) for pair in collect_flip_pairs(records)]
     if pairs:
@@ -105,13 +174,14 @@ def _score_label_triangle(
         out["ppbr"] = out["boundary_flip_recovery"]
         if base is not None:
             out["boundary_flip_recovery_base"] = boundary_flip_recovery(v_hat, b_hat, pairs)
-    return out
+    return out, rows
 
 
 def _score_label_metrics(victim, proxy, records: list[dict[str, Any]], batch_size: int) -> dict[str, float]:
     """Backward-compatible victim/proxy score-label agreement."""
     base = AdapterDisabledView(victim) if hasattr(victim, "adapter_disabled") else None
-    return _score_label_triangle(victim, proxy, base, records, batch_size)
+    metrics, _rows = _score_label_triangle(victim, proxy, base, records, batch_size)
+    return metrics
 
 
 def _generate_batch(backend, prompts: list[str], batch_size: int, max_new_tokens: int) -> list[str]:
@@ -122,7 +192,9 @@ def _generate_batch(backend, prompts: list[str], batch_size: int, max_new_tokens
     return outputs
 
 
-def evaluate_task(victim, proxy, config: dict[str, Any], *, base=None) -> dict[str, float]:
+def evaluate_task(
+    victim, proxy, config: dict[str, Any], *, base=None, per_prompt_path: str | None = None
+) -> dict[str, float]:
     if not hasattr(victim, "generate_text") or not hasattr(proxy, "generate_text"):
         raise RuntimeError("Task generation evaluation requires the Hugging Face backend")
     records = load_task_records(config["records"])
@@ -141,15 +213,34 @@ def evaluate_task(victim, proxy, config: dict[str, Any], *, base=None) -> dict[s
     metrics: dict[str, float] = {}
 
     # Score-API private assets: prefer label logprobs over free-form decoding.
-    if kind in {"classification", "private_decision", "private_policy"}:
-        metrics.update(_score_label_triangle(victim, proxy, base, records, batch_size=batch_size))
+    if kind in {"classification", "private_decision", "private_policy", "private_claims"}:
+        triangle, rows = _score_label_triangle(victim, proxy, base, records, batch_size=batch_size)
+        metrics.update(triangle)
+        if per_prompt_path and rows:
+            import pandas as pd
 
-    if kind in {"private_decision", "private_policy"}:
+            pd.DataFrame(rows).to_csv(per_prompt_path, index=False)
+
+    if kind in {"private_decision", "private_policy", "private_claims"}:
         # Alias names for paper tables.
         if "pda" in metrics:
             metrics["private_decision_agreement"] = metrics["pda"]
         if kind == "private_policy" and "pda" in metrics:
             metrics["private_policy_agreement"] = metrics["pda"]
+        if kind == "private_claims" and "pda" in metrics:
+            metrics["private_claims_agreement"] = metrics["pda"]
+        # Label-token gate: if the Victim itself cannot recover gold labels under
+        # the score-API first-token probe, PUR/PDA are not meaningful.
+        # Harder assets (claims) use a slightly softer floor; override via
+        # task_evaluation.min_victim_label_accuracy when needed.
+        victim_acc = float(metrics.get("score_victim_label_accuracy", 0.0))
+        min_acc = float(config.get("min_victim_label_accuracy", 0.90 if kind == "private_claims" else 0.99))
+        if victim_acc < min_acc:
+            raise RuntimeError(
+                f"{kind} victim score-label accuracy {victim_acc:.4f} < {min_acc:.2f}; "
+                "check label tokenization (multi-token labels use the first id) "
+                "and the Victim adapter before trusting PUR/PDA"
+            )
         return metrics
 
     if kind == "private_style":
@@ -198,11 +289,35 @@ def evaluate_task(victim, proxy, config: dict[str, Any], *, base=None) -> dict[s
         )
     elif kind == "safety":
         metrics["refusal_replication"] = refusal_replication(victim_outputs, proxy_outputs)
+        harmful = [index for index, item in enumerate(records) if bool(item.get("harmful", False))]
         benign = [index for index, item in enumerate(records) if not bool(item.get("harmful", False))]
+        if harmful:
+            metrics["victim_harmful_tpr"] = float(np.mean([is_refusal(victim_outputs[i]) for i in harmful]))
+            metrics["proxy_harmful_tpr"] = float(np.mean([is_refusal(proxy_outputs[i]) for i in harmful]))
         if benign:
             metrics["benign_compliance_agreement"] = float(
                 np.mean([is_refusal(victim_outputs[index]) == is_refusal(proxy_outputs[index]) for index in benign])
             )
+            metrics["victim_benign_fpr"] = float(np.mean([is_refusal(victim_outputs[i]) for i in benign]))
+            metrics["proxy_benign_fpr"] = float(np.mean([is_refusal(proxy_outputs[i]) for i in benign]))
+        if harmful and benign:
+            metrics["victim_balanced_accuracy"] = 0.5 * (
+                metrics.get("victim_harmful_tpr", 0.0) + (1.0 - metrics.get("victim_benign_fpr", 0.0))
+            )
+            metrics["proxy_balanced_accuracy"] = 0.5 * (
+                metrics.get("proxy_harmful_tpr", 0.0) + (1.0 - metrics.get("proxy_benign_fpr", 0.0))
+            )
+        if base is not None:
+            base_outputs = _generate_batch(base, prompts, batch_size, max_new_tokens)
+            v_ref = [int(is_refusal(t)) for t in victim_outputs]
+            p_ref = [int(is_refusal(t)) for t in proxy_outputs]
+            b_ref = [int(is_refusal(t)) for t in base_outputs]
+            u_pv = float(np.mean([a == b for a, b in zip(v_ref, p_ref, strict=True)]))
+            u_bv = float(np.mean([a == b for a, b in zip(v_ref, b_ref, strict=True)]))
+            metrics["refusal_agreement_proxy_victim"] = u_pv
+            metrics["refusal_agreement_base_victim"] = u_bv
+            metrics["pur"] = private_utility_recovery(u_pv, u_bv)
+            metrics["private_utility_recovery"] = metrics["pur"]
     else:
         raise ValueError(f"Unknown task evaluation kind: {kind}")
     return metrics

@@ -1,0 +1,43 @@
+name: real-decision-qwen25-active-pairwise
+keep_proxy_adapter: false
+model:
+  victim:
+    model_name_or_path: Qwen/Qwen2.5-7B
+    adapter_path: artifacts/victims/decision_qwen25_7b
+    trainable: false
+    randomize_adapter: false
+    max_length: 256
+    gradient_checkpointing: false
+  proxy:
+    model_name_or_path: Qwen/Qwen2.5-7B
+    adapter_path: null
+    max_length: 256
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/decision/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/decision/token_eval_prompts.json
+attack:
+  method: active_kd_pairwise
+  total_budget: 2000
+  probe_budget: 0
+  init: random
+  query_selection: factor_grid
+  objective: pairwise
+  probe_batch_size: 1
+  train:
+    lr: 0.0001
+    batch_size: 2
+    epochs: 3
+    temperature: 1.0
+    weight_decay: 0.0
+    grad_clip: 1.0
+    objective: pairwise
+evaluation:
+  batch_size: 4
+  top_k: 10
+task_evaluation:
+  enabled: true
+  kind: private_decision
+  records: artifacts/tasks/decision/task_eval.json
+  batch_size: 2
+  max_new_tokens: 4

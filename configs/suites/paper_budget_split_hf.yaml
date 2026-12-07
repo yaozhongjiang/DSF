@@ -1,10 +1,9 @@
+# tab:budget — total-budget sweep only.
+# Fit/refinement split ablation moved to paper_split_alloc_hf.yaml (tab:split).
 defaults_config: ../experiments/hf_base.yaml
 experiments:
   - config: ../experiments/method_lorasteer_spwr.yaml
     matrix:
       seed: [42, 43, 44]
       attack.total_budget: [1000, 2000, 5000]
-  - config: ../experiments/method_lorasteer_spwr.yaml
-    overrides: ["seed=42", "attack.total_budget=2000"]
-    matrix:
-      attack.fit_fraction: [0.5, 0.75, 0.9]
+

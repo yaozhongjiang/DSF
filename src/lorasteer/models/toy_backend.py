@@ -112,6 +112,12 @@ class ToyBackend(LanguageModelBackend):
     def trainable_named_parameters(self) -> list[tuple[str, torch.nn.Parameter]]:
         return [("lora_A", self.model.lora_A), ("lora_B", self.model.lora_B)]
 
+    def eval(self) -> None:
+        self.model.eval()
+
+    def train(self, mode: bool = True) -> None:
+        self.model.train(mode)
+
     def adapter_state_dict(self) -> dict[str, torch.Tensor]:
         return {name: parameter.detach().clone() for name, parameter in self.trainable_named_parameters()}
 

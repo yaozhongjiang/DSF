@@ -98,6 +98,7 @@ def train_adapter(backend: HFBackend, examples: Sequence[SFTExample], output_dir
         global_step = int(checkpoint["global_step"])
 
     batch_count = (len(dataset) + config.batch_size - 1) // config.batch_size
+    running = None
     for epoch in range(start_epoch, config.epochs):
         generator = torch.Generator().manual_seed(config.seed + epoch * 1009)
         order = torch.randperm(len(dataset), generator=generator).tolist()
@@ -109,6 +110,9 @@ def train_adapter(backend: HFBackend, examples: Sequence[SFTExample], output_dir
             loss = outputs.loss / config.grad_accumulation
             loss.backward()
             global_step += 1
+            running = loss.item() if running is None else 0.98 * running + 0.02 * loss.item()
+            if global_step % 250 == 0 or batch_index == batch_count - 1:
+                print(f"[sft] epoch {epoch} step {global_step} loss_ema {running:.4f}", flush=True)
             if global_step % config.grad_accumulation == 0:
                 optimizer.step()
                 optimizer.zero_grad(set_to_none=True)

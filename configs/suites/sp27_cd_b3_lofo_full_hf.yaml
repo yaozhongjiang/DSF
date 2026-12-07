@@ -1,0 +1,147 @@
+# Full leave-one-factor-out sweep (all seller/category/region/risk levels).
+# Pre-registered per cell: LOFO-CD BA_lo (mean-std) > 0.5 and agr > maj agr.
+# Goal: strengthen the additive-factor transfer claim beyond the three pilot levels.
+name: sp27_cd_b3_lofo_full_hf
+defaults_config: ../experiments/hf_base.yaml
+defaults:
+  model:
+    victim:
+      trainable: false
+      randomize_adapter: false
+      max_length: 256
+      gradient_checkpointing: false
+    proxy:
+      max_length: 256
+      gradient_checkpointing: true
+  evaluation:
+    split: dev
+    batch_size: 4
+    top_k: 10
+  attack:
+    probe_budget: 0
+    fit_fraction: 1.0
+    total_budget: 2000
+    method: active_kd_pairwise
+    objective: pairwise
+    query_selection: factor_grid
+    train:
+      objective: pairwise
+      lr: 0.0001
+      batch_size: 2
+      epochs: 3
+  task_evaluation:
+    enabled: true
+    kind: private_decision
+    batch_size: 2
+    max_new_tokens: 4
+experiments:
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_seller_verified/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_seller_verified/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_seller_verified/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-seller-verified]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_seller_unverified/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_seller_unverified/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_seller_unverified/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-seller-unverified]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_category_electronics/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_category_electronics/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_category_electronics/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-category-electronics]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_category_grocery/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_category_grocery/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_category_grocery/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-category-grocery]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_category_restricted/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_category_restricted/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_category_restricted/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-category-restricted]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_us/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_us/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_us/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-region-us]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_eu/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_eu/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-region-eu]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_region_sanctioned/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_region_sanctioned/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-region-sanctioned]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_risk_none/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_risk_none/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_risk_none/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-risk-none]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_risk_elevated/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_risk_elevated/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_risk_elevated/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-risk-elevated]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]
+  - config: ../experiments/real_decision_active_pairwise.yaml
+    overrides:
+      - data.train_prompts="artifacts/tasks/decision_lofo/lofo_risk_high/attack_train_prompts.json"
+      - data.dev_prompts="artifacts/tasks/decision_lofo/lofo_risk_high/token_eval_prompts.json"
+      - task_evaluation.records="artifacts/tasks/decision_lofo/lofo_risk_high/task_eval.json"
+      - task_evaluation.kind="private_decision"
+    matrix:
+      name: [cd-b3-lofo-risk-high]
+      attack.query_selection: [factor_grid]
+      seed: [42, 43, 44]

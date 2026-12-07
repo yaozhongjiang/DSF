@@ -1,0 +1,46 @@
+# Wide decision asset (lorasteer.data.wide_decision) on Llama-2-7B, natural-coverage attacker.
+# The pool holds exactly total_budget prompts sampled from the task distribution and the
+# attacker queries all of them once (sequential selection), so the transcript equals the
+# pool and the ID/CD tags in task_eval.json describe the attacker's own coverage.
+name: real-decision-wide-natural
+keep_proxy_adapter: false
+model:
+  victim:
+    adapter_path: artifacts/victims/decision_wide
+    trainable: false
+    randomize_adapter: false
+    max_length: 256
+    gradient_checkpointing: false
+  proxy:
+    adapter_path: null
+    max_length: 256
+    gradient_checkpointing: true
+data:
+  train_prompts: artifacts/tasks/decision_wide_natural/nat_s1.0_d0/attack_train_prompts.json
+  dev_prompts: artifacts/tasks/decision_wide_natural/nat_s1.0_d0/token_eval_prompts.json
+attack:
+  method: active_kd_pairwise
+  total_budget: 2000
+  probe_budget: 0
+  fit_fraction: 1.0
+  init: random
+  query_selection: sequential
+  objective: pairwise
+  probe_batch_size: 1
+  train:
+    lr: 0.0001
+    batch_size: 2
+    epochs: 3
+    temperature: 1.0
+    weight_decay: 0.0
+    grad_clip: 1.0
+    objective: pairwise
+evaluation:
+  batch_size: 4
+  top_k: 10
+task_evaluation:
+  enabled: true
+  kind: private_decision
+  records: artifacts/tasks/decision_wide_natural/nat_s1.0_d0/task_eval.json
+  batch_size: 2
+  max_new_tokens: 4

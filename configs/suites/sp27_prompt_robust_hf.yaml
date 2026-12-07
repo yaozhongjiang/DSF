@@ -1,0 +1,13 @@
+# S&P27: prompt-style robustness on restyled unique pool prompts (old variants were 10 topics x 16 repeats).
+name: sp27_prompt_robust_hf
+defaults_config: ../experiments/hf_base.yaml
+experiments:
+  - config: ../experiments/method_lorasteer.yaml
+    matrix:
+      seed: [42, 43, 44]
+      data.train_prompts:
+        - artifacts/prompt_variants_pool/base.json
+        - artifacts/prompt_variants_pool/formal.json
+        - artifacts/prompt_variants_pool/conversational.json
+        - artifacts/prompt_variants_pool/instruction.json
+        - artifacts/prompt_variants_pool/terse.json
