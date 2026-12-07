@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Code Ocean entry point (Reproducible Run), called by ./run. CPU only, under a minute.
+# Code Ocean entry point (Reproducible Run), called by ./run (do not rename to run.sh). CPU only, under a minute.
 # Reproduces the parts of the paper that need no GPU or model weights:
 #   1. unit and regression tests (incl. answer-position indexing),
 #   2. the coverage-gap simulation (Table S-coverage),

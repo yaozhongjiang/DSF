@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Code Ocean runs /code/run. The work is in run.sh; if Code Ocean asks for a file to run,
-# choose run.sh ("Set as File to Run"), which regenerates this wrapper.
+# Code Ocean runs /code/run; the work is in reproduce_cpu.sh.
 set -euo pipefail
-bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/run.sh" "$@"
+exec bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/reproduce_cpu.sh" "$@"

@@ -90,7 +90,7 @@ See also: [ARTIFACT.md](ARTIFACT.md), [RUN_MATRIX.md](RUN_MATRIX.md), [QUICKSTAR
 
 ## Code Ocean (Reproducible Run)
 
-The capsule runs `./run`, which calls `run.sh` (set `run.sh` as the file to run; CPU only, under a minute): unit and regression tests, the
+The capsule runs `./run`, which calls `reproduce_cpu.sh` (if asked for a file to run, choose `reproduce_cpu.sh`; CPU only, under a minute): unit and regression tests, the
 coverage-gap simulation, the structured-learner attackers on the CD, LOFO, and numeric
 splits, the wide decision asset with its natural-coverage splits, and the toy smoke suite.
 Outputs go to `/results`, together with the GPU-run summaries in `results/`.
